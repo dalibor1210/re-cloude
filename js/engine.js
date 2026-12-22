@@ -570,7 +570,7 @@ window.RTS.ENGINE = (() => {
           tile.innerHTML = `
             <div class="m-top">
               <span>${m.code || ('#' + String(m.id).padStart(2, '0'))}</span>
-              <span>${unlocked ? (stars ? '⭐'.repeat(stars) : '☆☆☆') : '🔒'}</span>
+              <span>${this._getMedals()[m.id] ? '🎖️ ' : ''}${unlocked ? (stars ? '⭐'.repeat(stars) : '☆☆☆') : '🔒'}</span>
             </div>
             <div class="m-name">${m.title[lang] || m.title.hr}</div>
             <div class="m-map">${(mapDef.name[lang] || mapDef.name.hr).split('(')[0].trim()}</div>
@@ -730,8 +730,8 @@ window.RTS.ENGINE = (() => {
           const mapK = { night: 'cpMutNight', fog: 'cpMutFog', snow: 'cpMutSnow', supply: 'cpMutSupply', mines: 'cpMutMines' };
           return this._ext(mapK[k], k);
         });
-        const docTxt = (m.aiDoctrine || 'attrition').toUpperCase();
-        mutEl.textContent = (mutNames.length ? mutNames.join(', ') + ' • ' : '') + docTxt;
+        mutEl.textContent = mutNames.join(', ');
+        mutEl.parentNode.classList.toggle('hidden', !mutNames.length);
       }
       document.getElementById('briefing-modal').classList.remove('hidden');
     },
@@ -1917,7 +1917,7 @@ window.RTS.ENGINE = (() => {
         return `${base} • ${this._ext('op1WaveOf', 'Wave')} ${ds.wavesSpawned}/${ds.totalWaves} • ${Math.ceil(this.surviveLeft)}s`;
       }
       if (ds.mode === 'infiltration_rescue') {
-        return `${base} • ${ds.rescued ? 'EVAC!' : 'LOCATE'}`;
+        return `${base} • ${ds.rescued ? this._ext('hudEvac', 'IZVLAČENJE!') : this._ext('hudLocate', 'PRONAĐI')}`;
       }
       const eLeft = this.buildings.filter(b => !b.dead && b.faction === this.enemyFaction).length;
       return `${base} • ${this._ext('cpTargetsPrefix', 'Targets')}: ${eLeft}`;
@@ -1928,7 +1928,7 @@ window.RTS.ENGINE = (() => {
       if (!ds || ds.secAwarded) return;
       ds.secAwarded = true;
       
-      AUDIO.eva(this._ext('dirSecBonus', 'Secondary objective completed (+2 CP)!'), true);
+      AUDIO.eva(this._ext('dirSecBonus', 'Secondary goal completed – medal earned!'), true);
     },
 
     _updateDirectorMission(dt) {
@@ -2099,7 +2099,7 @@ window.RTS.ENGINE = (() => {
             AUDIO.eva(this._ext('dirBlackout', 'Enemy grid blackout!'), true);
           }
           this.capturedArmorUnlocked = true;
-          this._awardDirectorSecondary();
+          if (this.stats.lost <= 10) this._awardDirectorSecondary();
           this._finishBattle(true);
         }
       } else if (mode === 'bridgehead_assault') {
@@ -2107,7 +2107,7 @@ window.RTS.ENGINE = (() => {
         const pIn = tz && pUnits.some(u => Math.hypot(u.x - tz.x, u.z - tz.z) <= tz.r);
         if (pIn) ds.progress = Math.min(100, ds.progress + dt * 6.0);
         if (ds.progress >= 100 && eBuilds.length <= 1) {
-          this._awardDirectorSecondary();
+          if (this.stats.lost <= 6) this._awardDirectorSecondary();
           this._finishBattle(true);
         }
       } else if (mode === 'counter_battery') {
@@ -2122,7 +2122,7 @@ window.RTS.ENGINE = (() => {
           }
         }
         if (aliveB.length === 0) {
-          this._awardDirectorSecondary();
+          if (this.stats.lost <= 4) this._awardDirectorSecondary();
           this._finishBattle(true);
         }
       } else if (mode === 'hero_defense') {
@@ -2148,12 +2148,12 @@ window.RTS.ENGINE = (() => {
           AUDIO.eva(`${this._ext('op1WaveOf', 'Wave')} ${ds.wavesSpawned}/${ds.totalWaves}`, true);
         }
         if (this.surviveLeft <= 0) {
-          if (this.stats.lost <= 5) this._awardDirectorSecondary();
+          if (this.stats.lost <= 10) this._awardDirectorSecondary();
           this._finishBattle(true);
         }
       } else if (mode === 'grand_offensive') {
         if (eBuilds.length === 0) {
-          this._awardDirectorSecondary();
+          if (this.stats.lost <= 12) this._awardDirectorSecondary();
           this._finishBattle(true);
         }
       }
@@ -4954,6 +4954,10 @@ window.RTS.ENGINE = (() => {
       if (won) this._finishBattle(true);
     },
 
+    _getMedals() {
+      try { return JSON.parse(localStorage.getItem('rts_medals')) || {}; } catch (_) { return {}; }
+    },
+
     _finishBattle(victory) {
       this.endShown = true;
       this.running = false;
@@ -4976,11 +4980,18 @@ window.RTS.ENGINE = (() => {
         }
       }
 
+      const medal = victory && this.mode === 'campaign' && this.mission
+        && Boolean((this.dirState && this.dirState.secAwarded) || (this.scriptState && this.scriptState.secObjDone));
+      if (medal) {
+        const got = this._getMedals();
+        got[this.mission.id] = 1;
+        try { localStorage.setItem('rts_medals', JSON.stringify(got)); } catch (_) {}
+      }
       document.getElementById('end-title').textContent = I18N.t(victory ? 'victory' : 'defeat');
       document.getElementById('end-stars').textContent = victory ? '⭐'.repeat(stars) : '💥';
       document.getElementById('end-stats').textContent =
         `⏱ ${Math.floor(this.time)}s • 🎯 ${this.stats.kills} • 💀 ${this.stats.lost} • 🏗️ ${this.stats.built}` +
-        (gainedCP ? ` • 🎖️ +${gainedCP} CP` : '');
+        (medal ? ' • 🎖️' : '');
       document.getElementById('end-modal').classList.remove('hidden');
     },
 
