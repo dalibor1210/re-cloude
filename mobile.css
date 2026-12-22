@@ -62,3 +62,42 @@
 .history-card p { margin: 6px 0; font-size: 0.86rem; line-height: 1.45; color: #e1e6ea; }
 .history-card small { color: #8d99a3; font-size: 0.72rem; }
 #end-modal .modal-card { max-height: 92vh; overflow-y: auto; }
+
+/* v60: karta napretka */
+.wm-total { font-size: 0.86rem; color: #d5dce1; text-align: center; }
+.wm-bar { height: 6px; margin-top: 6px; background: #1a232d; border-radius: 3px; overflow: hidden; }
+.wm-bar i { display: block; height: 100%; background: #3498db; }
+.wm-all { margin-top: 8px; text-align: center; color: #f1c40f; font-weight: 700; }
+.wm-svg { display: block; width: 100%; max-width: 560px; margin: 8px auto 0; touch-action: manipulation; }
+.wm-land { fill: #3c5668; }
+.wm-border { fill: none; stroke: #c9d4dc; stroke-width: 1.2; stroke-linejoin: round; }
+.wm-zone.held { fill: #a8362c; }
+.wm-zone.free { fill: #2f86d1; }
+.wm-city { fill: #dfe6ea; }
+.wm-label { fill: #dfe6ea; font-size: 11px; paint-order: stroke; stroke: #0b1015; stroke-width: 2.5px; }
+.wm-pin { cursor: pointer; }
+.wm-hit { fill: transparent; }
+.wm-dot { fill: #1a232d; stroke: #8d99a3; stroke-width: 1.5; }
+.wm-pin text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; }
+.wm-pin.part .wm-dot { stroke: #3498db; stroke-width: 3; }
+.wm-pin.next .wm-dot { fill: #c0392b; stroke: #fff; stroke-width: 2.5; }
+.wm-pin.fin .wm-dot { fill: #b8860b; stroke: #ffe27a; }
+.wm-pin.sel .wm-dot { stroke: #fff; stroke-width: 4; }
+.wm-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 0.72rem; color: #aeb9c2; margin-top: 6px; }
+.wm-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; }
+.wm-legend i.held { background: #a8362c; }
+.wm-legend i.free { background: #2f86d1; }
+.wm-legend i.next { background: #c0392b; border: 1px solid #fff; border-radius: 50%; }
+.wm-legend i.fin { background: #b8860b; border-radius: 50%; }
+.wm-info { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; padding: 10px 12px; background: #101720; border-radius: 8px; border-left: 3px solid #f1c40f; }
+.wm-info small { color: #8d99a3; }
+.wm-info strong { color: #fff; }
+.wm-info span { font-size: 0.82rem; color: #d5dce1; }
+.wm-note { font-size: 0.7rem; color: #8d99a3; line-height: 1.4; }
+/* pet kartica: na uskom zaslonu prelaze u dva retka da se nazivi ne režu */
+@media (max-width: 640px) {
+  .menu-tabs { flex-wrap: wrap; }
+  .tab-btn { flex: 1 1 30%; font-size: 0.68rem; }
+}
+.wm-lead { stroke: #c9d4dc; stroke-width: 1.2; stroke-dasharray: 3 2; fill: none; }
+.wm-abroad { fill: #5d6b76; font-size: 16px; font-weight: 700; letter-spacing: 2px; }

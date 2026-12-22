@@ -25,7 +25,7 @@
       <div class="menu-header">
         <div>
           <h1 data-i18n="gameTitle">CRVENA UZBUNA '91 — 3D RTS</h1>
-          <p class="subtitle" data-i18n="menuSubtitle">15 operacija • 75 podmisija • 1991.–1995. • <span class="ver-badge">v59</span></p>
+          <p class="subtitle" data-i18n="menuSubtitle">15 operacija • 75 podmisija • 1991.–1995. • <span class="ver-badge">v60</span></p>
         </div>
         <div class="lang-switch">
           <button class="lang-btn active" data-lang="hr">🇭🇷 HR</button>
@@ -48,6 +48,7 @@
 
       <div class="menu-tabs">
         <button class="tab-btn active" data-tab="campaign" data-i18n="tabCampaign">KAMPANJA</button>
+        <button class="tab-btn" data-tab="map">KARTA</button>
         <button class="tab-btn" data-tab="tech" data-i18n="tabTech">TEHNOLOGIJE</button>
         <button class="tab-btn" data-tab="skirmish" data-i18n="tabSkirmish">BRZA BITKA</button>
         <button class="tab-btn" data-tab="saves" data-i18n="tabSaves">SPREMLJENO</button>
@@ -70,6 +71,10 @@
         </div>
         <p id="diff-info" class="diff-info"></p>
         <div id="mission-list" class="ops-folders"></div>
+      </div>
+
+      <div id="tab-map" class="tab-panel">
+        <div id="war-map"></div>
       </div>
 
       <div id="tab-tech" class="tab-panel">
@@ -286,6 +291,7 @@
   <script src="js/landscape.js"></script>
   <script src="js/longwar.js"></script>
   <script src="js/history.js"></script>
+  <script src="js/warmap.js"></script>
   <script src="js/mobile.js"></script>
   <script>
     if ('serviceWorker' in navigator) {

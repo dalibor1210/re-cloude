@@ -615,7 +615,7 @@ window.RTS.ENGINE = (() => {
           `👁️ +${bonuses.visionBonus} ${this._ext('cpBonusVis', 'VIS')}`
         ];
         if (bonuses.startCrBonus > 0) pills.push(`🏦 +${bonuses.startCrBonus}$ ${this._ext('cpBonusStart', 'START')}`);
-        const rosterTxt = (MISSIONS && MISSIONS.getEpochRoster) ? MISSIONS.getEpochRoster(viewEp, lang) : '';
+        const rosterTxt = (MISSIONS && MISSIONS.getEpochRoster) ? MISSIONS.getEpochRoster(this.techSelectedEpoch || curEp, lang) : '';
         sumEl.innerHTML = pills.map(p => `<span class="tech-bonus-pill">${p}</span>`).join('')
           + (rosterTxt ? `<div class="tech-roster-note" style="margin-top:6px;font-size:0.78rem;opacity:0.92;">${rosterTxt}</div>` : '');
       }
