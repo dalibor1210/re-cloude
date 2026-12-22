@@ -1,4 +1,4 @@
-const CACHE_NAME = 'domovinski-rat-v65';
+const CACHE_NAME = 'domovinski-rat-v66';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

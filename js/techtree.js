@@ -447,13 +447,13 @@ window.RTS.TECH = (() => {
         weapon: { dmg: 38, range: 24, rof: 0.55, proj: 'autocannon', target: 'both', antiInf: 1.5, antiArmor: 1.1, antiAir: 0.9 }
       },
       pzh2000: {
-        id: 'pzh2000', cat: 'vehicle', icon: '🎯', cost: 1850, hp: 420, speed: 8.5, sight: 30,
+        id: 'pzh2000', cat: 'vehicle', icon: '🎯', cost: 1600, hp: 420, speed: 8.5, sight: 30,
         req: ['warfactory', 'tech'],
         name: { hr: 'PzH 2000 (155mm)', de: 'PzH 2000', en: 'PzH 2000 SPG' },
         weapon: { dmg: 145, range: 52, rof: 2.6, proj: 'arty', splash: 8.5, target: 'ground', antiBuild: 1.5, antiArmor: 1.25 }
       },
       kiowa: {
-        id: 'kiowa', cat: 'air', isAir: true, airType: 'heli', icon: '🚁', cost: 1450, hp: 310, speed: 17, sight: 40,
+        id: 'kiowa', cat: 'air', isAir: true, airType: 'heli', icon: '🚁', cost: 1150, hp: 310, speed: 17, sight: 40,
         req: ['airfield', 'tech'],
         name: { hr: 'OH-58D Kiowa Warrior', de: 'OH-58D Kiowa', en: 'OH-58D Kiowa Warrior' },
         weapon: { dmg: 52, range: 28, rof: 0.85, proj: 'missile', target: 'ground', antiArmor: 1.45, antiBuild: 1.1 }
@@ -471,7 +471,7 @@ window.RTS.TECH = (() => {
         weapon: { dmg: 155, range: 36, rof: 0.55, proj: 'missile', splash: 6.5, target: 'both', antiAir: 1.6, antiArmor: 1.4, antiBuild: 1.45 }
       },
       uav_drone: {
-        id: 'uav_drone', cat: 'air', isAir: true, airType: 'heli', icon: '🛸', cost: 650, hp: 140, speed: 19, sight: 50,
+        id: 'uav_drone', cat: 'air', isAir: true, airType: 'heli', icon: '🛸', cost: 450, hp: 140, speed: 19, sight: 50,
         req: ['airfield', 'radar'],
         name: { hr: 'Taktički dron (UAV)', de: 'Taktische Drohne (UAV)', en: 'Tactical UAV Drone' },
         weapon: { dmg: 24, range: 26, rof: 1.1, proj: 'missile', target: 'ground', antiArmor: 1.2, antiInf: 1.2 }

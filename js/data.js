@@ -94,7 +94,7 @@ window.RTS.DATA = {
 
   UNITS: {
     rifle: {
-      id: 'rifle', cat: 'infantry', tier: 1, icon: '🪖', cost: 100, hp: 110, speed: 6.2,
+      id: 'rifle', cat: 'infantry', tier: 1, icon: '🪖', cost: 140, hp: 110, speed: 6.2,
       req: ['barracks'], garrisonable: true, sight: 22,
       weapon: { dmg: 12, range: 14, rof: 0.55, target: 'ground', antiInf: 1.3, proj: 'bullet' },
       hvName: '1. GBR Tigrovi', svName: 'Pješaštvo', deName: 'Infanterie', enName: 'Rifle Squad'
@@ -130,7 +130,7 @@ window.RTS.DATA = {
       hvName: 'Jurišni plamenobacač', svName: 'Bacač plamena', deName: 'Flammenwerfer', enName: 'Flamethrower'
     },
     sniper: {
-      id: 'sniper', cat: 'infantry', tier: 2, icon: '🎯', cost: 380, hp: 100, speed: 6.4,
+      id: 'sniper', cat: 'infantry', tier: 2, icon: '🎯', cost: 340, hp: 100, speed: 6.4,
       req: ['barracks', 'radar'], garrisonable: true, sight: 34,
       weapon: { dmg: 70, range: 28, rof: 2.2, target: 'ground', antiInf: 2.2, antiArmor: 0.25, proj: 'sniper' },
       hvName: '9. GBR Vukovi (Snajper)', svName: 'Snajperist', deName: 'Scharfschütze', enName: 'Sniper'
@@ -184,7 +184,7 @@ window.RTS.DATA = {
       hvName: 'VBR Grad (122mm)', svName: 'VBR M-77 Oganj', deName: 'Raketenwerfer', enName: 'MLRS Rocket Truck'
     },
     howitzer: {
-      id: 'howitzer', cat: 'vehicle', tier: 3, icon: '💥', cost: 1450, hp: 520, speed: 5.2,
+      id: 'howitzer', cat: 'vehicle', tier: 3, icon: '💥', cost: 1200, hp: 520, speed: 5.2,
       req: ['warfactory', 'tech'], sight: 28,
       weapon: { dmg: 140, range: 44, rof: 4.8, target: 'ground', antiBuild: 1.9, proj: 'arty', splash: 6.0 },
       hvName: 'Haubica 155mm', svName: '2S1 Gvozdika', deName: 'Panzerhaubitze', enName: 'Self-Propelled Artillery'
