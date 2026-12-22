@@ -14,8 +14,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Vlastite datoteke uvijek provjeri na poslužitelju, da nova verzija stigne odmah
+  const own = new URL(event.request.url).origin === self.location.origin;
   event.respondWith(
-    fetch(event.request)
+    (own ? fetch(event.request.url, { cache: 'no-cache' }) : fetch(event.request))
       .then((res) => {
         if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
           const copy = res.clone();
