@@ -150,7 +150,7 @@
       // Natpisi se ne smiju prekrivati: svaki sljedeći pomakni iznad prethodnog
       list.forEach((o, i) => {
         for (let j = 0; j < i; j++) {
-          if (Math.abs(o.x - list[j].x) < 95 && Math.abs(o.y - list[j].y) < 20) { o.y = list[j].y - 21; j = -1; }
+          if (Math.abs(o.x - list[j].x) < 75 && Math.abs(o.y - list[j].y) < 14) { o.y = list[j].y - 15; j = -1; }
         }
       });
       list.forEach((o, i) => {

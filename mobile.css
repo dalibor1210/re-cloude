@@ -143,3 +143,5 @@
 #map-labels .tag-enemyhq, #map-labels .tag-battery { border-color: #ff3b30; color: #ffb3ad; }
 #map-labels .tag-base, #map-labels .tag-zonemine { border-color: #3498db; color: #bfe0ff; }
 #map-labels .tag-convoy, #map-labels .tag-zone { border-color: #f1c40f; }
+/* v67: natpisi diskretniji, u pozadini */
+#map-labels .tag { font-size: 0.52rem; font-weight: 600; padding: 0 4px; border-width: 1px; opacity: 0.55; background: rgba(8, 14, 20, 0.5); }
