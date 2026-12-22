@@ -135,7 +135,7 @@ window.RTS.MISSIONS = (() => {
           "en": "Park Headquarters"
         },
         "objText": {
-          "hr": "Očisti zgrade uprave i preuzmi radijski relej (otključava Recon Scan)",
+          "hr": "Očisti zgrade uprave i preuzmi radijski relej (otključava izviđanje)",
           "de": "Verwaltungsgebäude räumen & Funkrelais sichern",
           "en": "Clear Park HQ & capture radio relay (unlocks Recon Scan)"
         },
@@ -303,9 +303,9 @@ window.RTS.MISSIONS = (() => {
           "en": "House Gauntlet"
         },
         "objText": {
-          "hr": "Preživi 3 vala unakrsne vatre koristeći vozila kao štit",
-          "de": "3 Wellen Kreuzfeuer überleben",
-          "en": "Survive 3 crossfire waves using vehicles as shields"
+          "hr": "Preživi valove unakrsne vatre koristeći vozila kao štit",
+          "de": "Wellen von Kreuzfeuer überleben",
+          "en": "Survive crossfire waves using vehicles as shields"
         },
         "pBuilds": [
           "bunker",
@@ -334,7 +334,7 @@ window.RTS.MISSIONS = (() => {
         "map": "vukovar",
         "mode": "infiltration_rescue",
         "name": {
-          "hr": "Medevac krug",
+          "hr": "Sanitetski krug",
           "de": "Medevac-Zone",
           "en": "Medevac Ring"
         },
@@ -467,7 +467,7 @@ window.RTS.MISSIONS = (() => {
         "map": "urban",
         "mode": "siege_capture",
         "name": {
-          "hr": "Krađa arsenala",
+          "hr": "Osvajanje arsenala",
           "de": "Arsenal-Raub",
           "en": "Arsenal Seizure"
         },
@@ -588,9 +588,9 @@ window.RTS.MISSIONS = (() => {
           "en": "Fortified Belt"
         },
         "objText": {
-          "hr": "Utvrdi položaje i odbij 4 završna oklopna vala",
-          "de": "Stellungen befestigen & 4 Wellen abwehren",
-          "en": "Fortify belt & repel 4 final armored waves"
+          "hr": "Utvrdi položaje i odbij završne oklopne valove",
+          "de": "Stellungen befestigen & Wellen abwehren",
+          "en": "Fortify belt & repel the final armored waves"
         },
         "pBuilds": [
           "hq",
@@ -656,9 +656,9 @@ window.RTS.MISSIONS = (() => {
           "en": "First Wave"
         },
         "objText": {
-          "hr": "Postavi protutenkovsku obranu i odbij 3 oklopna vala",
-          "de": "Panzerabwehr aufbauen & 3 Wellen stoppen",
-          "en": "Set AT defense & stop 3 armored waves"
+          "hr": "Postavi protutenkovsku obranu i odbij oklopne valove",
+          "de": "Panzerabwehr aufbauen & Wellen stoppen",
+          "en": "Set AT defense & stop armored waves"
         },
         "pBuilds": [
           "hq",
@@ -731,7 +731,7 @@ window.RTS.MISSIONS = (() => {
         "map": "night",
         "mode": "hero_defense",
         "name": {
-          "hr": "Suhi rafinerij",
+          "hr": "Suha rafinerija",
           "de": "Trockene Raffinerie",
           "en": "Dry Refinery"
         },
@@ -951,7 +951,7 @@ window.RTS.MISSIONS = (() => {
         "map": "night",
         "mode": "counter_battery",
         "name": {
-          "hr": "Racionalizacija",
+          "hr": "Utišaj Žarkovicu",
           "de": "Rationierung",
           "en": "Rationing"
         },
@@ -993,9 +993,9 @@ window.RTS.MISSIONS = (() => {
           "en": "Imperial Hold"
         },
         "objText": {
-          "hr": "Obrani tvrđavu Imperial na Srđu od 4 uzastopna vala",
-          "de": "Festung Imperial gegen 4 Wellen halten",
-          "en": "Defend Fort Imperial against 4 assault waves"
+          "hr": "Obrani tvrđavu Imperial na Srđu od uzastopnih valova",
+          "de": "Festung Imperial gegen Wellen halten",
+          "en": "Defend Fort Imperial against assault waves"
         },
         "pBuilds": [
           "hq",
@@ -1467,9 +1467,9 @@ window.RTS.MISSIONS = (() => {
           "en": "New Rampart"
         },
         "objText": {
-          "hr": "Utvrdi plato i odbij 4 vala protunapada",
-          "de": "Plateau befestigen & 4 Gegenangriffe stoppen",
-          "en": "Fortify plateau & repel 4 counterattack waves"
+          "hr": "Utvrdi plato i odbij valove protunapada",
+          "de": "Plateau befestigen & Gegenangriffe stoppen",
+          "en": "Fortify plateau & repel counterattack waves"
         },
         "pBuilds": [
           "hq",
@@ -1788,7 +1788,7 @@ window.RTS.MISSIONS = (() => {
         "map": "adriatic",
         "mode": "siege_capture",
         "name": {
-          "hr": "Zemunik online",
+          "hr": "Zemunik u funkciji",
           "de": "Zemunik Online",
           "en": "Zemunik Online"
         },
@@ -2105,9 +2105,9 @@ window.RTS.MISSIONS = (() => {
           "en": "Velebit Flank"
         },
         "objText": {
-          "hr": "Odbij 4 vala protunapada s velebitskih padina",
-          "de": "4 Gegenangriffe von den Hängen abwehren",
-          "en": "Repel 4 counterattack waves from Velebit slopes"
+          "hr": "Odbij valove protunapada s velebitskih padina",
+          "de": "Gegenangriffe von den Hängen abwehren",
+          "en": "Repel counterattack waves from Velebit slopes"
         },
         "pBuilds": [
           "hq",
@@ -2251,9 +2251,9 @@ window.RTS.MISSIONS = (() => {
           "en": "Blizzard"
         },
         "objText": {
-          "hr": "Održi zaklone i odbij 4 zimska napada u mećavi",
-          "de": "Unterstände halten & 4 Winterwellen abwehren",
-          "en": "Maintain shelters & repel 4 blizzard waves"
+          "hr": "Održi zaklone i odbij zimske napade u mećavi",
+          "de": "Unterstände halten & Winterwellen abwehren",
+          "en": "Maintain shelters & repel blizzard waves"
         },
         "pBuilds": [
           "hq",
@@ -2802,14 +2802,14 @@ window.RTS.MISSIONS = (() => {
         "map": "bosnia",
         "mode": "hero_defense",
         "name": {
-          "hr": "Grahovo Hold",
+          "hr": "Obrana Grahova",
           "de": "Grahovo Halten",
           "en": "Grahovo Hold"
         },
         "objText": {
-          "hr": "Odbij 4 snažna oklopna protunapada kod Grahova",
-          "de": "4 schwere Panzerangriffe bei Grahovo stoppen",
-          "en": "Repel 4 heavy armored counterattacks at Grahovo"
+          "hr": "Odbij snažne oklopne protunapade kod Grahova",
+          "de": "Schwere Panzerangriffe bei Grahovo stoppen",
+          "en": "Repel heavy armored counterattacks at Grahovo"
         },
         "pBuilds": [
           "hq",
@@ -2909,7 +2909,7 @@ window.RTS.MISSIONS = (() => {
       "en": "Operation Storm"
     },
     "type": {
-      "hr": "Višefrontna završnica, SEAD i spajanje s korpusom",
+      "hr": "Višefrontna završnica, uništenje radara i spajanje s korpusom",
       "de": "Mehrfronten-Finale, SEAD & Linkup",
       "en": "Multi-front finale, SEAD & corps linkup"
     },
@@ -2924,7 +2924,7 @@ window.RTS.MISSIONS = (() => {
         "map": "night",
         "mode": "counter_battery",
         "name": {
-          "hr": "SEAD i baraž",
+          "hr": "Radari i topnički baraž",
           "de": "SEAD & Sperrfeuer",
           "en": "SEAD & Barrage"
         },
@@ -3017,7 +3017,7 @@ window.RTS.MISSIONS = (() => {
         "map": "urban",
         "mode": "capture_zones",
         "name": {
-          "hr": "Banovina Bypass",
+          "hr": "Obilaznica Banovine",
           "de": "Banovina-Umgehung",
           "en": "Banovina Bypass"
         },
@@ -3437,6 +3437,22 @@ window.RTS.MISSIONS = (() => {
   }
 ];
 
+  const SECONDARY = {
+    cabins: { hr: 'očisti sporedne kolibe bez alarma', de: 'Hütten ohne Alarm räumen', en: 'clear the side cabins without raising the alarm' },
+    infiltration_rescue: { hr: 'izvuci se s najviše 2 izgubljene postrojbe', de: 'höchstens 2 Einheiten verlieren', en: 'lose no more than 2 units' },
+    convoy_escort: { hr: 'dovedi sva vozila kolone na cilj', de: 'alle Konvoifahrzeuge ans Ziel bringen', en: 'get every convoy vehicle through' },
+    capture_zones: { hr: 'na kraju drži sve točke', de: 'am Ende alle Punkte halten', en: 'hold all points at the end' },
+    siege_capture: { hr: 'zauzmi uz najviše 5 izgubljenih postrojbi', de: 'höchstens 5 Einheiten verlieren', en: 'capture with no more than 5 losses' },
+    bridgehead_assault: { hr: 'osiguraj mostobran uz najviše 6 gubitaka', de: 'höchstens 6 Verluste', en: 'no more than 6 losses' },
+    counter_battery: { hr: 'uništi baterije uz najviše 4 gubitka', de: 'höchstens 4 Verluste', en: 'no more than 4 losses' },
+    hero_defense: { hr: 'obrani se uz najviše 10 gubitaka', de: 'höchstens 10 Verluste', en: 'no more than 10 losses' },
+    grand_offensive: { hr: 'pobijedi uz najviše 12 gubitaka', de: 'höchstens 12 Verluste', en: 'no more than 12 losses' }
+  };
+  function secondary(s, lang, label) {
+    const key = s.scriptId ? (['op1_1', 'op1_4'].includes(s.scriptId) ? 'cabins' : null) : s.mode;
+    return SECONDARY[key] ? ` ${label}: ${SECONDARY[key][lang]}.` : '';
+  }
+
   const ALL = [];
   let seq = 1;
   MAIN_MISSIONS.forEach((mm, mIdx) => {
@@ -3488,9 +3504,9 @@ window.RTS.MISSIONS = (() => {
         groupTitle: mm.title,
         groupType: mm.type,
         desc: {
-          hr: `${mm.year}. (${mm.style}) — ${mm.title.hr}. ${s.objText.hr}. Sekundarni cilj: ${mm.secondaryObj.hr}.`,
-          de: `${mm.year} (${mm.style}) — ${mm.title.de}. ${s.objText.de}. Sekundärziel: ${mm.secondaryObj.de}.`,
-          en: `${mm.year} (${mm.style}) — ${mm.title.en}. ${s.objText.en}. Secondary: ${mm.secondaryObj.en}.`
+          hr: `${mm.year}. — ${mm.title.hr}. ${s.objText.hr}.${secondary(s, 'hr', 'Sekundarni cilj (medalja)')}`,
+          de: `${mm.year} — ${mm.title.de}. ${s.objText.de}.${secondary(s, 'de', 'Nebenziel (Medaille)')}`,
+          en: `${mm.year} — ${mm.title.en}. ${s.objText.en}.${secondary(s, 'en', 'Secondary goal (medal)')}`
         }
       });
     });
