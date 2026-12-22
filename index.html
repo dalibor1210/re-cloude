@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crvena Uzbuna '91 — 3D RTS</title>
+  <meta name="theme-color" content="#0b1015" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="selection-box"></div>
+  </div>
+
+  <div id="main-menu" class="overlay">
+    <div class="menu-card">
+      <div class="menu-header">
+        <div>
+          <h1 data-i18n="gameTitle">CRVENA UZBUNA '91 — 3D RTS</h1>
+          <p class="subtitle" data-i18n="menuSubtitle">15 operacija • 75 podmisija • 1991.–1995. • <span class="ver-badge">v51</span></p>
+        </div>
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="hr">🇭🇷 HR</button>
+          <button class="lang-btn" data-lang="de">🇩🇪 DE</button>
+          <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+        </div>
+      </div>
+
+      <div id="menu-active-banner" class="active-mission-banner hidden">
+        <div class="amb-info">
+          <span class="amb-badge" data-i18n="activeMissionBadge">AKTIVNA MISIJA</span>
+          <strong id="amb-title">1.1 Uvodna izvidnica</strong>
+          <small id="amb-status">U tijeku</small>
+        </div>
+        <div class="amb-actions">
+          <button id="btn-resume-mission" class="primary-btn compact-btn" data-i18n="resumeMission">▶ Natrag na misiju</button>
+          <button id="btn-menu-quicksave" class="sec-btn compact-btn" data-i18n="saveBtn">💾 Spremi</button>
+        </div>
+      </div>
+
+      <div class="menu-tabs">
+        <button class="tab-btn active" data-tab="campaign" data-i18n="tabCampaign">KAMPANJA</button>
+        <button class="tab-btn" data-tab="tech" data-i18n="tabTech">TEHNOLOGIJE</button>
+        <button class="tab-btn" data-tab="skirmish" data-i18n="tabSkirmish">BRZA BITKA</button>
+        <button class="tab-btn" data-tab="saves" data-i18n="tabSaves">SPREMLJENO</button>
+      </div>
+
+      <div id="tab-campaign" class="tab-panel active">
+        <div class="campaign-controls">
+          <div class="btn-group" id="camp-diff-group">
+            <button class="seg-btn active" data-diff="easy" data-i18n="diffEasy">Lako</button>
+            <button class="seg-btn" data-diff="medium" data-i18n="diffMedium">Srednje</button>
+            <button class="seg-btn" data-diff="hard" data-i18n="diffHard">Teško</button>
+            <button class="seg-btn" data-diff="brutal" data-i18n="diffBrutal">Brutalno</button>
+            <button class="seg-btn" data-diff="hell" data-i18n="diffHell">Pakao</button>
+            <button class="seg-btn" data-diff="nightmare" data-i18n="diffNightmare">Noćna mora</button>
+          </div>
+          <div class="btn-group">
+            <button id="btn-expand-all" class="seg-btn" data-i18n="expandAll">📂 Otvori sve</button>
+            <button id="btn-collapse-all" class="seg-btn" data-i18n="collapseAll">📁 Zatvori sve</button>
+          </div>
+        </div>
+        <div id="mission-list" class="ops-folders"></div>
+      </div>
+
+      <div id="tab-tech" class="tab-panel">
+        <div class="tech-topbar">
+          <div class="tech-cp-box">
+            <span class="tech-cp-label" data-i18n="techCpLabel">ZAPOVJEDNI BODOVI</span>
+            <strong id="tech-cp-val">0 CP</strong>
+          </div>
+          <div class="tech-epoch-badge" id="tech-epoch-label">Epoha I</div>
+          <button id="btn-tech-reset" class="sec-btn compact-btn" type="button" data-i18n="techReset">↺ Vrati CP</button>
+        </div>
+        <div id="tech-bonus-summary" class="tech-bonuses"></div>
+        <div id="tech-epoch-pills" class="tech-epoch-pills"></div>
+        <div id="tech-node-list" class="tech-node-list"></div>
+      </div>
+
+      <div id="tab-skirmish" class="tab-panel">
+        <div class="skirmish-grid">
+          <div class="setting-row">
+            <label data-i18n="lblFaction">Strana:</label>
+            <div class="btn-group" id="sk-faction">
+              <button class="seg-btn active" data-val="hv">HV</button>
+              <button class="seg-btn" data-val="sv">SV / JNA</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label data-i18n="lblDifficulty">Težina AI:</label>
+            <div class="btn-group" id="sk-diff">
+              <button class="seg-btn active" data-val="easy" data-i18n="diffEasy">Lako</button>
+              <button class="seg-btn" data-val="medium" data-i18n="diffMedium">Srednje</button>
+              <button class="seg-btn" data-val="hard" data-i18n="diffHard">Teško</button>
+              <button class="seg-btn" data-val="brutal" data-i18n="diffBrutal">Brutalno</button>
+              <button class="seg-btn" data-val="hell" data-i18n="diffHell">Pakao</button>
+              <button class="seg-btn" data-val="nightmare" data-i18n="diffNightmare">Noćna mora</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label data-i18n="lblResources">Početni resursi:</label>
+            <div class="btn-group" id="sk-res">
+              <button class="seg-btn" data-val="2500">2.500</button>
+              <button class="seg-btn active" data-val="6000">6.000</button>
+              <button class="seg-btn" data-val="15000">15.000</button>
+              <button class="seg-btn" data-val="30000">30.000</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label data-i18n="lblMap">Karta / Pejsaž:</label>
+            <select id="sk-map" class="select-input">
+              <option value="slavonia">Slavonija (Rijeka i mostovi)</option>
+              <option value="dinara">Dinara (Krš i klanac)</option>
+              <option value="urban">Grad '91 (Ulične borbe)</option>
+              <option value="lika">Lika (Zima i šume)</option>
+              <option value="adriatic">Jadran (Obala i poluotok)</option>
+              <option value="night">Noćna operacija</option>
+              <option value="plitvice">Plitvice (Jezera i gusta magla)</option>
+              <option value="vukovar">Vukovar (Razrušeni grad)</option>
+              <option value="dubrovnik">Dubrovnik (Srđ i obala)</option>
+              <option value="maslenica">Maslenica (Ždrilo i most)</option>
+              <option value="knin">Knin (Tvrđava i krš)</option>
+              <option value="bosnia">Zapadna Bosna (Planine i doline)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label data-i18n="lblFog">Magla rata:</label>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="sk-fog" checked />
+              <span data-i18n="fogEnabled">Uključeno</span>
+            </label>
+          </div>
+        </div>
+        <button id="btn-start-skirmish" class="primary-btn" data-i18n="btnStartBattle">POKRENI BITKU</button>
+      </div>
+
+      <div id="tab-saves" class="tab-panel">
+        <div id="save-slots-menu" class="save-slots"></div>
+        <div class="json-io">
+          <button id="btn-export-json" class="sec-btn" data-i18n="btnExport">📋 Kopiraj JSON</button>
+          <button id="btn-import-json" class="sec-btn" data-i18n="btnImport">📥 Uvezi JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="briefing-modal" class="overlay hidden">
+    <div class="modal-card">
+      <div class="briefing-badge" id="br-num">MISIJA 01</div>
+      <h2 id="br-title">Naslov misije</h2>
+      <p id="br-desc" class="briefing-text"></p>
+      <div class="briefing-meta">
+        <div><strong data-i18n="lblMap">Karta:</strong> <span id="br-map"></span></div>
+        <div><strong data-i18n="lblObjective">Cilj:</strong> <span id="br-obj"></span></div>
+        <div><strong data-i18n="lblUnits">Jedinice:</strong> <span id="br-units"></span></div>
+        <div><strong data-i18n="cpMutAI">AI doktrina</strong>: <span id="br-mutators"></span></div>
+      </div>
+      <div class="setting-row">
+        <label data-i18n="lblDifficulty">Težina:</label>
+        <div class="btn-group" id="br-diff">
+          <button class="seg-btn active" data-val="easy" data-i18n="diffEasy">Lako</button>
+          <button class="seg-btn" data-val="medium" data-i18n="diffMedium">Srednje</button>
+          <button class="seg-btn" data-val="hard" data-i18n="diffHard">Teško</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-br-cancel" class="sec-btn" data-i18n="btnBack">Natrag</button>
+        <button id="btn-br-launch" class="primary-btn" data-i18n="btnLaunch">KRENI U MISIJU</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div id="top-bar">
+      <div class="mission-tracker">
+        <div id="hud-mission-code" class="mt-code">1.1</div>
+        <div class="mt-text">
+          <div id="hud-mission-name" class="mt-name">Uvodna izvidnica</div>
+          <div id="hud-objective" class="mt-obj">Uništi neprijateljsku bazu</div>
+        </div>
+      </div>
+      <div class="res-box">
+        <span class="res-item">💰 <strong id="hud-credits">6000</strong></span>
+        <span class="res-item" id="hud-power-wrap">⚡ <strong id="hud-power">120/80</strong></span>
+        <span class="res-item" id="hud-timer-wrap" style="display:none;">⏱ <strong id="hud-timer">00:00</strong></span>
+        <span class="mut-pill hidden" id="hud-mutators"></span>
+        <button id="btn-advance-epoch" class="epoch-adv-btn hidden" type="button" title="Napreduj u sljedeću epohu">⬆ E2 (1800$)</button>
+      </div>
+      <div class="top-actions">
+        <button id="btn-speed" class="speed-btn" title="Brzina igre">1×</button>
+        <button id="btn-music" class="icon-btn" title="Glazba">🎵</button>
+        <button id="btn-save-open" class="icon-btn" title="Spremi">💾</button>
+        <button id="btn-menu-open" class="icon-btn" title="Izbornik">⚙️</button>
+      </div>
+    </div>
+
+    <div id="eva-bar" class="hidden">
+      <span class="eva-dot"></span>
+      <span id="eva-text">Sustav spreman.</span>
+    </div>
+
+    <div id="power-meter" title="Struja">
+      <div id="power-fill"></div>
+    </div>
+
+    <div id="quick-controls">
+      <button id="qc-all" class="qc-btn">SVI</button>
+      <button id="qc-box" class="qc-btn">⬚</button>
+      <button id="qc-base" class="qc-btn">🏠</button>
+      <button id="qc-eject" class="qc-btn hidden">🚪</button>
+      <button id="qc-rot" class="qc-btn">↻</button>
+      <button id="qc-zin" class="qc-btn">+</button>
+      <button id="qc-zout" class="qc-btn">−</button>
+      <button id="qc-stop" class="qc-btn">✋</button>
+    </div>
+
+    <div id="bottom-bar">
+      <div class="left-panel">
+        <canvas id="minimap" width="140" height="140"></canvas>
+        <div id="sel-info">
+          <div id="sel-name">Nema odabira</div>
+          <div id="sel-stats"></div>
+          <div id="sel-role"></div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="cmd-tabs">
+          <button class="cmd-tab active" data-cat="building" data-i18n="catBuild">ZGRADE</button>
+          <button class="cmd-tab" data-cat="defense" data-i18n="catDef">OBRANA</button>
+          <button class="cmd-tab" data-cat="infantry" data-i18n="catInf">PJEŠADIJA</button>
+          <button class="cmd-tab" data-cat="vehicle" data-i18n="catVeh">OKLOP</button>
+          <button class="cmd-tab" data-cat="air" data-i18n="catAir">ZRAK</button>
+          <button class="cmd-tab" data-cat="support" data-i18n="catSup">POTPORA</button>
+          <div class="tool-toggles">
+            <button id="btn-repair" class="tool-btn" title="Popravi">🔧</button>
+            <button id="btn-sell" class="tool-btn" title="Prodaj">💲</button>
+          </div>
+        </div>
+        <div id="build-grid" class="build-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="save-modal" class="overlay hidden">
+    <div class="modal-card">
+      <h2 data-i18n="saveTitle">Spremanje / Špajhapunkti</h2>
+      <div class="modal-actions" style="margin-top:0;margin-bottom:10px;">
+        <button id="btn-quicksave-now" class="primary-btn" data-i18n="quickSave">💾 Brzo spremanje (Slot 1)</button>
+      </div>
+      <div id="save-slots-ingame" class="save-slots"></div>
+      <div class="modal-actions">
+        <button id="btn-save-close" class="sec-btn" data-i18n="btnClose">Zatvori</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end-modal" class="overlay hidden">
+    <div class="modal-card center">
+      <h2 id="end-title">POBJEDA!</h2>
+      <div id="end-stars" class="stars-big">⭐⭐⭐</div>
+      <p id="end-stats"></p>
+      <div class="modal-actions">
+        <button id="btn-end-menu" class="sec-btn" data-i18n="btnMenu">Izbornik</button>
+        <button id="btn-end-next" class="primary-btn" data-i18n="btnNextMission">Sljedeća misija</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/gfx.js"></script>
+  <script src="js/pathfinding.js"></script>
+  <script src="js/savestate.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n_patch.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/models3d.js"></script>
+  <script src="js/airforce.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/techtree.js"></script>
+  <script src="js/engine.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
