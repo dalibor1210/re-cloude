@@ -3,7 +3,7 @@ window.RTS = window.RTS || {};
 window.RTS.SAVESTATE = (() => {
   const FIELDS = ['time', 'surviveLeft', 'nextId', 'aiTimer', 'aiWaveTimer', 'crateTimer', 'eventTimer', 'eventCount',
     'autosaveTimer', 'extractProgress', 'extractSquadSpawned', 'capturedArmorUnlocked'];
-  const OBJECTS = ['credits', 'stats', 'aiBrain', 'supportCd', 'doctrineCd', 'activeBuffs'];
+  const OBJECTS = ['credits', 'stats', 'aiBrain', 'supportCd', 'doctrineCd', 'activeBuffs', 'ext'];
   const copy = o => JSON.parse(JSON.stringify(o === undefined ? null : o));
   const isEntity = v => v && (v.kind === 'unit' || v.kind === 'building') && v.id !== undefined;
 

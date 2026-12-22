@@ -195,10 +195,13 @@
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), cell = size / segs;
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), z = pos.getZ(i);
+        let x = pos.getX(i), z = pos.getZ(i);
+        if (Math.abs(Math.abs(x) - half) <= cell / 2) { x = Math.sign(x) * half; pos.setX(i, x); }
+        if (Math.abs(Math.abs(z) - half) <= cell / 2) { z = Math.sign(z) * half; pos.setZ(i, z); }
         const inside = Math.abs(x) < half - 0.1 && Math.abs(z) < half - 0.1;
         // Unutarnji vrhovi ostaju ispod karte, a rubni se poklapaju s njom
-        const h = inside ? -9 : outerHeight(x, z) - (Math.max(Math.abs(x), Math.abs(z)) < half + cell ? 0.4 : 0);
+        const rim = Math.abs(Math.max(Math.abs(x), Math.abs(z)) - half) < 0.01;
+        const h = inside ? -9 : rim ? map.getHeight(x, z) - 0.03 : outerHeight(x, z);
         pos.setY(i, h);
         let c = groundColor(x, z, h);
         const ex = clamp(x, -half, half), ez = clamp(z, -half, half), d = Math.hypot(x - ex, z - ez);

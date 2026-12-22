@@ -1783,8 +1783,8 @@ window.RTS.ENGINE = (() => {
         rescued: false,
         progress: 0,
         wavesSpawned: 0,
-        totalWaves: bm.waves || 3,
-        waveCd: 14,
+        totalWaves: mode === 'hero_defense' ? 7 : (bm.waves || 3),
+        waveCd: mode === 'hero_defense' ? 90 : 14,
         allyTimer: bm.allies ? 35 : 0,
         allySpawned: false,
         batteryFireCd: 18,
@@ -1882,7 +1882,7 @@ window.RTS.ENGINE = (() => {
           }
         });
       } else if (mode === 'hero_defense') {
-        this.surviveLeft = bm.surviveSec || 125;
+        this.surviveLeft = 90 + 40 * ds.totalWaves;
         ds.targetZone = { x: ps.x, z: ps.z, r: 18 };
         addRing(ps.x, ps.z, 18, 0x3498db, false);
       } else if (mode === 'grand_offensive') {
@@ -2129,7 +2129,7 @@ window.RTS.ENGINE = (() => {
         ds.waveCd -= dt;
         if (ds.waveCd <= 0 && ds.wavesSpawned < ds.totalWaves) {
           ds.wavesSpawned++;
-          ds.waveCd = 30;
+          ds.waveCd = 40;
           const es = (this.map && this.map.enemySpawn) || { x: 65, z: -65 };
           const tgt = pBuilds[0] || pUnits[0];
           const ep = this.battleEpoch || 1;
@@ -4962,7 +4962,8 @@ window.RTS.ENGINE = (() => {
       let stars = 0;
       let gainedCP = 0;
       if (victory) {
-        stars = this.stats.lost <= 3 ? 3 : this.stats.lost <= 10 ? 2 : 1;
+        const k = this.ext ? 4 : 1; // dulje misije dopuštaju više gubitaka
+        stars = this.stats.lost <= 3 * k ? 3 : this.stats.lost <= 10 * k ? 2 : 1;
         if (this.mode === 'campaign' && this.mission) {
           this.saveMissionStar(this.mission.id, stars);
           if (TECH) {
