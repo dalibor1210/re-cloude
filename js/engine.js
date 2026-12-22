@@ -247,7 +247,7 @@ window.RTS.ENGINE = (() => {
     },
 
     _enemyHpMult() {
-      return ({ easy: 0.85, medium: 1.0, hard: 1.15, brutal: 1.3, hell: 1.45, nightmare: 1.6 })[this.difficulty] || 1;
+      return ({ easy: 0.85, medium: 1.0, hard: 1.15, brutal: 1.3, hell: 1.45, nightmare: 1.6 })[this.difficulty] * 0.75 || 0.75;
     },
 
     _getDiffCfg(diff) {
@@ -262,7 +262,9 @@ window.RTS.ENGINE = (() => {
         hell:      { bonusCr: -1200, playerHpMult: 0.75, aiDmg: 1.95, aiBuildMult: 0.52, aiGraceSec: 8,  oreMult: 0.28 },
         nightmare: { bonusCr: -1500, playerHpMult: 0.68, aiDmg: 2.35, aiBuildMult: 0.40, aiGraceSec: 6,  oreMult: 0.24 }
       };
-      return Object.assign({}, base, extra[diff] || {});
+      const cfg = Object.assign({}, base, extra[diff] || {});
+      cfg.aiDmg *= 0.75;
+      return cfg;
     },
 
     _ext(key, fallback = '') {
@@ -3791,6 +3793,7 @@ window.RTS.ENGINE = (() => {
     },
 
     damageRadius(x, z, radius, dmg, attackerFaction, hitBuildings = true, attacker = null, weapon = null) {
+      if (!attacker && !weapon && attackerFaction === this.enemyFaction) dmg *= 0.75;
       for (const u of this.units) {
         if (u.dead || u.faction === attackerFaction || u.garrisonedIn) continue;
         const d = Math.hypot(u.x - x, u.z - z);

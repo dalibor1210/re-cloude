@@ -692,7 +692,7 @@ window.RTS.MAPS = {
       }
       og.position.set(sp.x, getHeight(sp.x, sp.z), sp.z);
       group.add(og);
-      oreFields.push({ x: sp.x, z: sp.z, r: 12, amount: sp.amount, maxAmount: sp.amount, mesh: og });
+      oreFields.push({ x: sp.x, z: sp.z, r: 12, amount: sp.amount * 4, maxAmount: sp.amount * 4, mesh: og });
     });
 
     const neutrals = [];
