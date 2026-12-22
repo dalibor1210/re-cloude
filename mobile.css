@@ -130,3 +130,16 @@
 .about-rights { font-size: 0.74rem; color: #8d99a3; }
 #main-menu .menu-header + .signature { margin: -4px 0 10px; text-align: left; font-size: 0.8rem; }
 .backup-io { margin-top: 8px; }
+
+/* v65: natpisi na karti */
+#map-labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#map-labels .tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 0.66rem; font-weight: 700; color: #fff; background: rgba(8, 14, 20, 0.82); border: 1.5px solid #8d99a3; border-radius: 5px; padding: 1px 5px; }
+#map-labels .tag[hidden] { display: none; }
+#map-labels .tag-ammo { border-color: #ffd21f; color: #ffe27a; }
+#map-labels .tag-med { border-color: #3dff8b; color: #9dffc4; }
+#map-labels .tag-rescue, #map-labels .tag-relay { border-color: #00e5ff; }
+#map-labels .tag-evac, #map-labels .tag-goal { border-color: #ff6b5a; }
+#map-labels .tag-ore { border-color: #b8860b; }
+#map-labels .tag-enemyhq, #map-labels .tag-battery { border-color: #ff3b30; color: #ffb3ad; }
+#map-labels .tag-base, #map-labels .tag-zonemine { border-color: #3498db; color: #bfe0ff; }
+#map-labels .tag-convoy, #map-labels .tag-zone { border-color: #f1c40f; }
