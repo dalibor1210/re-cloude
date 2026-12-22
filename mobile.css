@@ -55,3 +55,10 @@
   .campaign-controls .btn-group + .btn-group { grid-template-columns: repeat(2, 1fr); }
   .campaign-controls .seg-btn { padding: 9px 4px; }
 }
+
+/* v59: povijesne kartice */
+.history-card { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--gold, #f1c40f); background: #101720; border-radius: 6px; text-align: left; }
+.history-card strong { color: var(--gold, #f1c40f); font-size: 0.8rem; text-transform: uppercase; }
+.history-card p { margin: 6px 0; font-size: 0.86rem; line-height: 1.45; color: #e1e6ea; }
+.history-card small { color: #8d99a3; font-size: 0.72rem; }
+#end-modal .modal-card { max-height: 92vh; overflow-y: auto; }
