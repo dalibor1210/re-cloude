@@ -1421,7 +1421,7 @@ window.RTS.ENGINE = (() => {
       }
       if (st.id === 'op1_3') {
         const eLeft = this.units.filter(u => !u.dead && u.faction === this.enemyFaction).length;
-        return `${base} • ${this._ext('op1WaveOf', 'Wave')} ${st.wavesSpawned}/${st.totalWaves} • ${this._ext('cpTargetsPrefix', 'Targets')}: ${eLeft}`;
+        return `${base} • ${this._ext('op1WaveOf', 'Wave')} ${st.wavesSpawned} ${{ de: 'von', en: 'of' }[I18N.lang] || 'od'} ${st.totalWaves} • ${this._ext('cpTargetsPrefix', 'Targets')}: ${eLeft}`;
       }
       if (st.id === 'op1_4') {
         const bLeft = this.buildings.filter(b => !b.dead && b.faction === this.enemyFaction).length;
@@ -1915,7 +1915,7 @@ window.RTS.ENGINE = (() => {
         return `${base} • ${this._ext('dirBatteriesLeft', 'Batteries')}: ${left}/${ds.batteries.length}`;
       }
       if (ds.mode === 'hero_defense') {
-        return `${base} • ${this._ext('op1WaveOf', 'Wave')} ${ds.wavesSpawned}/${ds.totalWaves} • ${Math.ceil(this.surviveLeft)}s`;
+        return `${base} • ${this._ext('op1WaveOf', 'Wave')} ${ds.wavesSpawned} ${{ de: 'von', en: 'of' }[I18N.lang] || 'od'} ${ds.totalWaves} • ${Math.ceil(this.surviveLeft)}s`;
       }
       if (ds.mode === 'infiltration_rescue') {
         return `${base} • ${ds.rescued ? this._ext('hudEvac', 'IZVLAČENJE!') : this._ext('hudLocate', 'PRONAĐI')}`;
@@ -2146,7 +2146,7 @@ window.RTS.ENGINE = (() => {
             const eu = this.spawnUnit(t, this.enemyFaction, es.x + (i - 2) * 4, es.z);
             if (eu && tgt) { eu.attackTarget = tgt; eu.moveTarget = { x: tgt.x, z: tgt.z }; }
           }
-          AUDIO.eva(`${this._ext('op1WaveOf', 'Wave')} ${ds.wavesSpawned}/${ds.totalWaves}`, true);
+          AUDIO.eva(`${this._ext('op1WaveOf', 'Wave')} ${ds.wavesSpawned} ${{ de: 'von', en: 'of' }[I18N.lang] || 'od'} ${ds.totalWaves}`, true);
         }
         if (this.surviveLeft <= 0) {
           if (this.stats.lost <= 10) this._awardDirectorSecondary();
@@ -3097,7 +3097,7 @@ window.RTS.ENGINE = (() => {
       const lang = I18N.lang;
 
       if (this.selectedHouse) {
-        nameEl.textContent = `🏠 Garrison (${this.selectedHouse.garrison.length}/${this.selectedHouse.capacity})`;
+        nameEl.textContent = `🏠 ${lang === 'en' ? 'House' : lang === 'de' ? 'Haus' : 'Kuća'} (${this.selectedHouse.garrison.length}/${this.selectedHouse.capacity})`;
         statsEl.textContent = `HP ${Math.round(this.selectedHouse.hp)}/${this.selectedHouse.maxHp}`;
         if (roleEl) roleEl.textContent = lang === 'en' ? 'Infantry shelter • Bonus range' : lang === 'de' ? 'Deckung • Mehr Reichweite' : 'Zaklon pješadije • Veći domet';
         ejBtn.classList.remove('hidden');
@@ -3422,7 +3422,7 @@ window.RTS.ENGINE = (() => {
         const dist = Math.hypot(dx, dz);
 
         // Provjeri posebne akcije kod dolaska (ulazak u kuću / zauzimanje inženjercem)
-        if (dest.enterHouse && dist < 5.5) {
+        if (dest.enterHouse && dist < 7.5) {
           const h = dest.enterHouse;
           if (h.hp > 0 && h.garrison.length < h.capacity && (h.owner === 'neutral' || h.owner === u.faction)) {
             h.owner = u.faction;

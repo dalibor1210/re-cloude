@@ -2,9 +2,9 @@
 // Zalihe u misijama s ograničenim streljivom i natpisi na karti
 (() => {
   const TXT = {
-    hr: { ammo: '🔫 STRELJIVO', med: '➕ SANITET', crate: '📦 SANDUK', ore: '💰 RUDA', oil: '🛢️ NAFTA', hospital: '🏥 BOLNICA', rescue: '🆘 ZAROBLJENI', evac: '🚩 IZVLAČENJE', goal: '🎯 CILJ', relay: '📡 RELEJ', cabin: '🏚️ KOLIBA', convoy: '🚚 KOLONA', zone: '⚑ TOČKA', zonemine: '✅ NAŠA TOČKA', battery: '💥 BATERIJA', enemyhq: '⭐ NEPR. STOŽER', base: '🏠 TVOJ STOŽER' },
-    de: { ammo: '🔫 MUNITION', med: '➕ SANITÄT', crate: '📦 KISTE', ore: '💰 ERZ', oil: '🛢️ ÖL', hospital: '🏥 SPITAL', rescue: '🆘 GEFANGENE', evac: '🚩 EVAKUIERUNG', goal: '🎯 ZIEL', relay: '📡 RELAIS', cabin: '🏚️ HÜTTE', convoy: '🚚 KOLONNE', zone: '⚑ PUNKT', zonemine: '✅ UNSER PUNKT', battery: '💥 BATTERIE', enemyhq: '⭐ FEINDL. STAB', base: '🏠 DEIN STAB' },
-    en: { ammo: '🔫 AMMO', med: '➕ MEDKIT', crate: '📦 CRATE', ore: '💰 ORE', oil: '🛢️ OIL', hospital: '🏥 HOSPITAL', rescue: '🆘 CAPTIVES', evac: '🚩 EVAC', goal: '🎯 TARGET', relay: '📡 RELAY', cabin: '🏚️ CABIN', convoy: '🚚 CONVOY', zone: '⚑ POINT', zonemine: '✅ OUR POINT', battery: '💥 BATTERY', enemyhq: '⭐ ENEMY HQ', base: '🏠 YOUR HQ' }
+    hr: { ammo: '🔫 STRELJIVO', med: '➕ SANITET', crate: '📦 SANDUK', ore: '💰 RUDA', oil: '🛢️ NAFTA', hospital: '🏥 BOLNICA', rescue: '🆘 ZAROBLJENI', evac: '🚩 IZVLAČENJE', goal: '🎯 CILJ', relay: '📡 RELEJ', cabin: '🏚️ KOLIBA', house: '🏠 KUĆA', convoy: '🚚 KOLONA', zone: '⚑ TOČKA', zonemine: '✅ NAŠA TOČKA', battery: '💥 BATERIJA', enemyhq: '⭐ NEPR. STOŽER', base: '🏠 TVOJ STOŽER' },
+    de: { ammo: '🔫 MUNITION', med: '➕ SANITÄT', crate: '📦 KISTE', ore: '💰 ERZ', oil: '🛢️ ÖL', hospital: '🏥 SPITAL', rescue: '🆘 GEFANGENE', evac: '🚩 EVAKUIERUNG', goal: '🎯 ZIEL', relay: '📡 RELAIS', cabin: '🏚️ HÜTTE', house: '🏠 HAUS', convoy: '🚚 KOLONNE', zone: '⚑ PUNKT', zonemine: '✅ UNSER PUNKT', battery: '💥 BATTERIE', enemyhq: '⭐ FEINDL. STAB', base: '🏠 DEIN STAB' },
+    en: { ammo: '🔫 AMMO', med: '➕ MEDKIT', crate: '📦 CRATE', ore: '💰 ORE', oil: '🛢️ OIL', hospital: '🏥 HOSPITAL', rescue: '🆘 CAPTIVES', evac: '🚩 EVAC', goal: '🎯 TARGET', relay: '📡 RELAY', cabin: '🏚️ CABIN', house: '🏠 HOUSE', convoy: '🚚 CONVOY', zone: '⚑ POINT', zonemine: '✅ OUR POINT', battery: '💥 BATTERY', enemyhq: '⭐ ENEMY HQ', base: '🏠 YOUR HQ' }
   };
   const RESPAWN = 60; // sekundi do nove zalihe na istom mjestu
 
@@ -105,7 +105,7 @@
       // Protunapad na kraju dulje misije
       if (E.ext && E.ext.phase === 'assault' && E.ext.spot) add('goal', E.ext.spot.x, E.ext.spot.z, true);
       E.buildings.forEach(b => { if (!b.dead && b.typeId === 'hq') add(b.faction === E.playerFaction ? 'base' : 'enemyhq', b.x, b.z, b.faction !== E.playerFaction); });
-      (E.map.neutrals || []).forEach(n => { if (n.type === 'oil' || n.type === 'hospital') add(n.type, n.x, n.z); });
+      (E.map.neutrals || []).forEach(n => { if (n.type === 'oil' || n.type === 'hospital' || (n.type === 'house' && n.hp > 0)) add(n.type, n.x, n.z); });
       if (!(E.mission && E.mission.noBase)) E.map.oreFields.forEach(o => { if (o.amount > 0) add('ore', o.x, o.z); });
       return out;
     };
@@ -171,7 +171,7 @@
       const mm = document.getElementById('minimap');
       if (!mm || !this.map) return;
       const ctx = mm.getContext('2d'), SIZE = window.RTS.MAPS.SIZE, HALF = window.RTS.MAPS.HALF;
-      const col = { ammo: '#ffd21f', med: '#3dff8b', crate: '#ffffff', rescue: '#00e5ff', evac: '#3dff8b', goal: '#ff6b5a', enemyhq: '#ff3b30', battery: '#ff9f43', convoy: '#f1c40f', zone: '#ffffff' };
+      const col = { ammo: '#ffd21f', med: '#3dff8b', crate: '#ffffff', rescue: '#00e5ff', evac: '#3dff8b', goal: '#ff6b5a', enemyhq: '#ff3b30', battery: '#ff9f43', convoy: '#f1c40f', zone: '#ffffff', house: '#c9a27e' };
       items().forEach(it => {
         if (!col[it.kind]) return;
         const x = (it.x + HALF) / SIZE * mm.width, y = (it.z + HALF) / SIZE * mm.height;

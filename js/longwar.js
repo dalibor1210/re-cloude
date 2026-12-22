@@ -5,11 +5,11 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!E) return;
   const PREP = 45, GAP = 45;
   const TXT = {
-    hr: { counter: 'Cilj ostvaren! Neprijatelj sprema protunapad', prep: 'Pripremi obranu', wave: 'Val', hold: 'Odbij protunapad',
+    hr: { counter: 'Cilj ostvaren! Neprijatelj sprema protunapad', prep: 'Pripremi obranu', wave: 'Val', of: 'od', hold: 'Odbij protunapad',
       assault: 'Završni udar: uništi neprijateljski položaj (crveni krug)', left: 'Preostalo', reinf: 'Stigla su pojačanja!' },
-    de: { counter: 'Ziel erreicht! Der Feind bereitet einen Gegenangriff vor', prep: 'Verteidigung vorbereiten', wave: 'Welle', hold: 'Gegenangriff abwehren',
+    de: { counter: 'Ziel erreicht! Der Feind bereitet einen Gegenangriff vor', prep: 'Verteidigung vorbereiten', wave: 'Welle', of: 'von', hold: 'Gegenangriff abwehren',
       assault: 'Endangriff: feindliche Stellung zerstören (roter Kreis)', left: 'Übrig', reinf: 'Verstärkung ist da!' },
-    en: { counter: 'Objective done! The enemy is preparing a counter-attack', prep: 'Prepare your defence', wave: 'Wave', hold: 'Repel the counter-attack',
+    en: { counter: 'Objective done! The enemy is preparing a counter-attack', prep: 'Prepare your defence', wave: 'Wave', of: 'of', hold: 'Repel the counter-attack',
       assault: 'Final assault: destroy the enemy position (red circle)', left: 'Left', reinf: 'Reinforcements arrived!' }
   };
   const T = () => TXT[I18N.lang] || TXT.hr;
@@ -65,7 +65,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (u) x.ids.push(u.id);
     }
     E.credits[E.playerFaction] += 600;
-    AUDIO.eva(`${T().wave} ${n}/${x.total}`, true);
+    AUDIO.eva(`${T().wave} ${n} ${T().of} ${x.total}`, true);
     order(x);
   }
 
@@ -165,6 +165,6 @@ window.addEventListener('DOMContentLoaded', () => {
     el.textContent = x.phase === 'assault'
       ? `${t.assault} • ${t.left}: ${this.buildings.filter(b => !b.dead && x.targets.includes(b.id)).length}`
       : x.wave === 0 ? `${t.prep} • ${sec}s`
-      : `${t.hold} • ${t.wave} ${x.wave}/${x.total}${x.wave < x.total ? ` • ${sec}s` : ''}`;
+      : `${t.hold} • ${t.wave} ${x.wave} ${t.of} ${x.total}${x.wave < x.total ? ` • ${sec}s` : ''}`;
   });
 });
