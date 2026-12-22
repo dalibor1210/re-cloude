@@ -3574,10 +3574,9 @@ window.RTS.MISSIONS = (() => {
   function isUnlocked(missionId, progressMap = {}) {
     const id = Number(missionId);
     if (!id || id < 1) return false;
-    const m = ALL.find(x => x.id === id);
-    if (m && m.subIndex === 1) return true;
     if (id === 1) return true;
-    return (progressMap[id - 1] || 0) > 0;
+    // Misije idu redom i preko operacija; već odigrane ostaju otvorene
+    return (progressMap[id] || 0) > 0 || (progressMap[id - 1] || 0) > 0;
   }
 
 
