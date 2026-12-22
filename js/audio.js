@@ -282,7 +282,10 @@ window.RTS.AUDIO = {
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
+      // Valovi se na hrvatskom izgovaraju riječima: „Val jedan od četiri”
+      const WORDS = ['nula', 'jedan', 'dva', 'tri', 'četiri', 'pet', 'šest', 'sedam', 'osam', 'devet', 'deset'];
+      const spoken = String(text).replace(/^Val (\d+)(?: od |\/)(\d+)$/, (m, a, b) => `Val ${WORDS[a] || a} od ${WORDS[b] || b}`);
+      const u = new SpeechSynthesisUtterance(spoken);
       u.lang = window.RTS.I18N ? window.RTS.I18N.voiceLocale() : 'hr-HR';
       u.rate = rate;
       u.pitch = pitch;
