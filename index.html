@@ -25,7 +25,7 @@
       <div class="menu-header">
         <div>
           <h1 data-i18n="gameTitle">CRVENA UZBUNA '91 — 3D RTS</h1>
-          <p class="subtitle" data-i18n="menuSubtitle">15 operacija • 75 podmisija • 1991.–1995. • <span class="ver-badge">v51</span></p>
+          <p class="subtitle" data-i18n="menuSubtitle">15 operacija • 75 podmisija • 1991.–1995. • <span class="ver-badge">v56</span></p>
         </div>
         <div class="lang-switch">
           <button class="lang-btn active" data-lang="hr">🇭🇷 HR</button>
@@ -68,6 +68,7 @@
             <button id="btn-collapse-all" class="seg-btn" data-i18n="collapseAll">📁 Zatvori sve</button>
           </div>
         </div>
+        <p id="diff-info" class="diff-info"></p>
         <div id="mission-list" class="ops-folders"></div>
       </div>
 
@@ -162,14 +163,7 @@
         <div><strong data-i18n="lblObjective">Cilj:</strong> <span id="br-obj"></span></div>
         <div><strong data-i18n="lblUnits">Jedinice:</strong> <span id="br-units"></span></div>
         <div><strong data-i18n="cpMutAI">AI doktrina</strong>: <span id="br-mutators"></span></div>
-      </div>
-      <div class="setting-row">
-        <label data-i18n="lblDifficulty">Težina:</label>
-        <div class="btn-group" id="br-diff">
-          <button class="seg-btn active" data-val="easy" data-i18n="diffEasy">Lako</button>
-          <button class="seg-btn" data-val="medium" data-i18n="diffMedium">Srednje</button>
-          <button class="seg-btn" data-val="hard" data-i18n="diffHard">Teško</button>
-        </div>
+        <div><strong data-i18n="lblDifficulty">Težina:</strong> <span id="br-diffname"></span></div>
       </div>
       <div class="modal-actions">
         <button id="btn-br-cancel" class="sec-btn" data-i18n="btnBack">Natrag</button>
