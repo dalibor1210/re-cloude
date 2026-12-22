@@ -1,3 +1,4 @@
+// Domovinski rat — 3D RTS. © 2026 Dalibor Grakalic. Sva prava pridržana. Vidi LICENSE.
 // Grafički sloj: nebo, osvjetljenje, sjene, teren, voda, vegetacija i efekti (Three.js r128)
 window.RTS = window.RTS || {};
 window.RTS.GFX = (() => {

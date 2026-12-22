@@ -1,3 +1,4 @@
+// Domovinski rat — 3D RTS. © 2026 Dalibor Grakalic. Sva prava pridržana. Vidi LICENSE.
 // Dulje misije: nakon glavnog cilja slijede protunapad (valovi) i završni udar na neprijateljski položaj.
 window.addEventListener('DOMContentLoaded', () => {
   const E = window.RTS.ENGINE_REF, DATA = window.RTS.DATA, AIR = window.RTS.AIRFORCE, AUDIO = window.RTS.AUDIO, I18N = window.RTS.I18N;

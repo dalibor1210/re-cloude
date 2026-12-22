@@ -1,3 +1,4 @@
+// Domovinski rat — 3D RTS. © 2026 Dalibor Grakalic. Sva prava pridržana. Vidi LICENSE.
 window.RTS = window.RTS || {};
 
 window.RTS.I18N = {
@@ -5,7 +6,7 @@ window.RTS.I18N = {
 
   dict: {
     hr: {
-      gameTitle: "CRVENA UZBUNA '91 — 3D RTS",
+      gameTitle: "DOMOVINSKI RAT — 3D RTS",
       gameSubtitle: "Gardijske brigade • Aerodrom i zrakoplovstvo • 50 misija",
       tabCampaign: "KAMPANJA (50)",
       tabSkirmish: "BRZA BITKA",
@@ -52,7 +53,7 @@ window.RTS.I18N = {
       loadedOk: "Napredak učitan!"
     },
     de: {
-      gameTitle: "ALARMSTUFE ROT '91 — 3D RTS",
+      gameTitle: "DOMOVINSKI RAT — 3D RTS",
       gameSubtitle: "Gardebrigaden • Flugplatz & Luftwaffe • 50 Missionen",
       tabCampaign: "KAMPAGNE (50)",
       tabSkirmish: "GEFECHT",
@@ -99,7 +100,7 @@ window.RTS.I18N = {
       loadedOk: "Spielstand geladen!"
     },
     en: {
-      gameTitle: "RED ALERT '91 — 3D RTS",
+      gameTitle: "DOMOVINSKI RAT — 3D RTS",
       gameSubtitle: "Guard Brigades • Airfield & Air Force • 50 Missions",
       tabCampaign: "CAMPAIGN (50)",
       tabSkirmish: "SKIRMISH",

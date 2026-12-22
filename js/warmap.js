@@ -1,3 +1,4 @@
+// Domovinski rat — 3D RTS. © 2026 Dalibor Grakalic. Sva prava pridržana. Vidi LICENSE.
 // Karta napretka: Hrvatska na kojoj se vidi što je u igri dovršeno i oslobođeno
 (() => {
   const K = 100, COS = 0.707;
@@ -171,6 +172,7 @@
           <div class="wm-deed">${deed}</div>
           <div class="wm-after">${all ? T.all : (next ? `${V.next}: <b>${next.n}. ${next.mm.title[lang] || next.mm.title.hr}</b>` : '')}</div>
           <div class="wm-where" aria-live="polite">${V.hint}</div>
+          <div class="signature">© 2026 Dalibor Grakalic</div>
           <div class="modal-actions">
             <button type="button" class="sec-btn wm-again">${V.again}</button>
             <button type="button" class="primary-btn wm-go">${next ? V.go.replace('{n}', next.n) : V.end}</button>

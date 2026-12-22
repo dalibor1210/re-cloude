@@ -1,3 +1,4 @@
+// Domovinski rat — 3D RTS. © 2026 Dalibor Grakalic. Sva prava pridržana. Vidi LICENSE.
 // Upravljanje prstom i sklopivi izbornik gradnje
 (() => {
   window.addEventListener('DOMContentLoaded', () => {

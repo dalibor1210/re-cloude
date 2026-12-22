@@ -1,6 +1,6 @@
 {
-  "name": "Crvena uzbuna '91 - 3D RTS",
-  "short_name": "Crvena uzbuna",
+  "name": "Domovinski rat - 3D RTS",
+  "short_name": "Domovinski rat",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

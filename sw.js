@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crvena-uzbuna-v62';
+const CACHE_NAME = 'domovinski-rat-v63';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

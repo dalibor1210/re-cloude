@@ -1,3 +1,4 @@
+// Domovinski rat — 3D RTS. © 2026 Dalibor Grakalic. Sva prava pridržana. Vidi LICENSE.
 // Hrvatski krajolici: okolni reljef, polja, sela, krš, more i prepoznatljive znamenitosti
 (() => {
   const MAPS = window.RTS.MAPS;

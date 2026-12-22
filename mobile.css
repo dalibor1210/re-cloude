@@ -118,3 +118,14 @@
 .wm-head { fill: #fff; opacity: 0; animation: wm-show 0.2s 0.9s forwards; }
 @keyframes wm-draw { to { stroke-dashoffset: 0; } }
 @keyframes wm-show { to { opacity: 1; } }
+
+/* v63: potpis autora */
+.signature { margin-top: 10px; text-align: center; font-size: 0.72rem; color: #8d99a3; }
+.signature b { color: #d5dce1; }
+.about-link { background: none; border: none; color: #7cc4ff; text-decoration: underline; font: inherit; cursor: pointer; padding: 6px; }
+#about-modal { z-index: 320; }
+#about-modal h2 { color: #f1c40f; }
+#about-modal p { margin: 10px 0; line-height: 1.45; }
+.about-by b { font-size: 1.2rem; color: #fff; }
+.about-rights { font-size: 0.74rem; color: #8d99a3; }
+#main-menu .menu-header + .signature { margin: -4px 0 10px; text-align: left; font-size: 0.8rem; }
