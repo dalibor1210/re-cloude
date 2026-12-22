@@ -687,6 +687,9 @@ window.RTS.MODELS3D = {
         addWheels([-1.5, 0.0, 1.5], 1.25, 0.5);
         addBox(2.3, 1.05, 4.2, prim, 0, 1.05, 0);
         addBox(2.35, 0.25, 4.25, trim, 0, 1.5, 0);
+        addBox(2.25, 0.3, 1.1, prim, 0, 1.2, 2.25).rotation.x = 0.55;
+        addBox(1.5, 0.22, 0.12, M.glass, 0, 1.36, 2.18);
+        for (const side of [-1, 1]) for (let i = 0; i < 3; i++) addBox(0.06, 0.34, 0.6, dark, side * 1.18, 1.18, -1.1 + i * 0.95);
         const turret = new THREE.Group();
         turret.position.set(0, 1.65, 0.25);
         addBox(1.1, 0.65, 1.2, dark, 0, 0.3, 0, turret);
@@ -752,6 +755,18 @@ window.RTS.MODELS3D = {
         }
         const barrel = addCyl(0.13 * s, 0.17 * s, 3.2 * s, 8, M.darkSteel, 0, 0.42 * s, 1.85 * s, turret);
         barrel.rotation.x = Math.PI / 2;
+        // Kosi prednji oklop, bočne suknje, ispušne cijevi, kupola zapovjednika, plašt i kočnica cijevi
+        addBox(2.35 * s, 0.28 * s, 1.15 * s, prim, 0, 1.06 * s, 2.0 * s).rotation.x = 0.42;
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 4; i++) addBox(0.09, 0.42 * s, 0.94 * s, i % 2 ? dark : prim, side * 1.72 * s, 0.82 * s, (-1.5 + i) * s);
+          addBox(0.26 * s, 0.26 * s, 0.5 * s, M.darkSteel, side * 0.8 * s, 1.2 * s, -2.1 * s);
+          addBox(0.34 * s, 0.34 * s, 0.9 * s, dark, side * 0.98 * s, 0.36 * s, -0.15 * s, turret).rotation.y = side * -0.22;
+        }
+        addBox(0.66 * s, 0.46 * s, 0.4 * s, dark, 0, 0.42 * s, 0.98 * s, turret);
+        addBox(1.35 * s, 0.34 * s, 0.55 * s, dark, 0, 0.42 * s, -1.12 * s, turret);
+        addCyl(0.3 * s, 0.33 * s, 0.24 * s, 10, dark, -0.42 * s, 0.82 * s, -0.2 * s, turret);
+        addCyl(0.22 * s, 0.22 * s, 0.34 * s, 8, M.darkSteel, 0, 0.42 * s, 2.3 * s, turret).rotation.x = Math.PI / 2;
+        addCyl(0.21 * s, 0.21 * s, 0.32 * s, 8, M.darkSteel, 0, 0.42 * s, 3.45 * s, turret).rotation.x = Math.PI / 2;
         g.add(turret);
         g.userData.turret = turret;
         radius = heavy ? 2.9 : 2.5;
@@ -926,14 +941,26 @@ window.RTS.MODELS3D = {
 
   createWreck(scale = 1.0) {
     const g = new THREE.Group();
-    const charMat = this._mat('charred', { color: 0x1d1d1d, roughness: 0.626, metalness: 0.155 });
+    const charMat = this._mat('charred', { color: 0x26221f, roughness: 0.9, metalness: 0.1 });
+    const rustMat = this._mat('rust', { color: 0x4a2c1c, roughness: 0.95, metalness: 0.1 });
     const emberMat = this._mat('ember', { color: 0xff5722, emissive: 0xff3d00, emissiveIntensity: 0.9 });
-
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(2.1 * scale, 0.85 * scale, 3.2 * scale), charMat);
-    hull.position.y = 0.4 * scale;
-    hull.rotation.set(0.08, Math.random() * 6, -0.06);
-    hull.castShadow = true;
-    g.add(hull);
+    const yaw = Math.random() * 6.28;
+    const part = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x * scale, y * scale, z * scale);
+      m.rotation.set(rx, ry, rz);
+      m.castShadow = true;
+      body.add(m);
+    };
+    const body = new THREE.Group();
+    body.rotation.y = yaw;
+    g.add(body);
+    part(new THREE.BoxGeometry(2.1 * scale, 0.8 * scale, 3.3 * scale), charMat, 0, 0.45, 0, 0.06, 0, -0.07);
+    for (const x of [-1.2, 1.2]) part(new THREE.BoxGeometry(0.45 * scale, 0.5 * scale, 3.4 * scale), rustMat, x, 0.3, 0);
+    part(new THREE.CylinderGeometry(0.75 * scale, 0.95 * scale, 0.55 * scale, 8), rustMat, 0.55, 1.05, -0.3, 0.22, 0.6, 0.35);
+    part(new THREE.CylinderGeometry(0.11 * scale, 0.14 * scale, 2.2 * scale, 6), charMat, 0.9, 0.9, 0.9, 1.75, 0.5, 0);
+    part(new THREE.BoxGeometry(0.9 * scale, 0.12 * scale, 0.7 * scale), charMat, -1.9, 0.08, 1.4, 0, 0.9, 0.1);
+    part(new THREE.BoxGeometry(0.5 * scale, 0.1 * scale, 0.5 * scale), rustMat, 1.8, 0.06, -1.6, 0, 0.3, 0);
 
     const fire = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45 * scale, 0), emberMat);
     fire.position.set(0, 0.9 * scale, 0);

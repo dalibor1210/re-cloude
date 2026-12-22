@@ -13,7 +13,7 @@
 
   // Krajobrazni karakter svake karte
   const THEMES = {
-    plitvice:  { kind: 'lakeland', water: 0x1fb6b0, mountains: 34, trees: 900, snow: true },
+    plitvice:  { kind: 'lakeland', water: 0x17908f, mountains: 34, trees: 900, snow: true },
     slavonia:  { kind: 'fields',   water: 0x4f7f78, mountains: 7,  trees: 320, villages: 5 },
     vukovar:   { kind: 'fields',   water: 0x5c7a70, mountains: 4,  trees: 220, villages: 6 },
     okucani:   { kind: 'fields',   mountains: 16, trees: 420, villages: 4 },

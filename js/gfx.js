@@ -1,10 +1,17 @@
 // Grafički sloj: nebo, osvjetljenje, sjene, teren, voda, vegetacija i efekti (Three.js r128)
 window.RTS = window.RTS || {};
 window.RTS.GFX = (() => {
-  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  let quality = coarse ? 'low' : 'high';
-  try { quality = localStorage.getItem('rts_gfx') || quality; } catch (_) {}
-  const high = () => quality === 'high';
+  // Razine: 2 = sve (obrada slike, sjene, trava), 1 = sjene bez obrade, 0 = najbrže.
+  // Bez ručnog izbora igra kreće na 2 i sama se spušta ako uređaj ne stiže.
+  let manual = null, level = 2;
+  try {
+    manual = localStorage.getItem('rts_gfx');
+    const a = localStorage.getItem('rts_gfx_auto');
+    if (manual) level = manual === 'high' ? 2 : 0;
+    else if (a !== null) level = Math.max(0, Math.min(2, Number(a) || 0));
+  } catch (_) {}
+  const high = () => level === 2;
+  let perfT = 0, perfSum = 0, perfN = 0, warm = 4;
 
   let E, sky, grass, fxGroup, time = 0, sunDir;
   const parts = [], free = [], lights = [], tex = {}, geos = {}, windU = { value: 0 };
@@ -218,9 +225,161 @@ window.RTS.GFX = (() => {
     l.peak = intensity; l.life = l.max = life;
   }
 
+  // ---------- Obrada slike: sjaj, boje, zatamnjeni rubovi ----------
+  let post = null, look = { bloom: 0.55, threshold: 0.82, sat: 1.18, contrast: 1.08 };
+  const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const pass = (uniforms, frag) => new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: 'varying vec2 vUv;' + frag, depthTest: false, depthWrite: false });
+  function makePost(renderer) {
+    const Scene = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget ? THREE.WebGLMultisampleRenderTarget : THREE.WebGLRenderTarget;
+    const main = new Scene(4, 4), a = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), b = a.clone();
+    const bright = pass({ src: { value: null }, th: { value: 0.8 } },
+      'uniform sampler2D src; uniform float th; void main(){ vec3 c = texture2D(src, vUv).rgb; float l = dot(c, vec3(0.35, 0.5, 0.15)); gl_FragColor = vec4(c * smoothstep(th, 1.0, l), 1.0); }');
+    const blur = pass({ src: { value: null }, dir: { value: new THREE.Vector2() } },
+      `uniform sampler2D src; uniform vec2 dir; void main(){ vec3 c = texture2D(src, vUv).rgb * 0.227;
+        c += (texture2D(src, vUv + dir*1.385).rgb + texture2D(src, vUv - dir*1.385).rgb) * 0.316;
+        c += (texture2D(src, vUv + dir*3.231).rgb + texture2D(src, vUv - dir*3.231).rgb) * 0.070;
+        gl_FragColor = vec4(c, 1.0); }`);
+    const final = pass({ src: { value: null }, glow: { value: null }, amount: { value: 0.5 }, sat: { value: 1.15 }, contrast: { value: 1.08 } },
+      `uniform sampler2D src, glow; uniform float amount, sat, contrast; void main(){
+        vec3 c = texture2D(src, vUv).rgb + texture2D(glow, vUv).rgb * amount;
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        c = mix(vec3(l), c, sat);
+        c = (c - 0.45) * contrast + 0.45;
+        c *= mix(vec3(0.97, 0.99, 1.06), vec3(1.05, 1.01, 0.94), smoothstep(0.15, 0.75, l));
+        vec2 d = vUv - 0.5; c *= 1.0 - smoothstep(0.28, 0.80, dot(d, d) * 1.7) * 0.30;
+        gl_FragColor = vec4(c, 1.0); }`);
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bright);
+    const scene = new THREE.Scene(); scene.add(quad);
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const size = new THREE.Vector2();
+    const run = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(scene, cam); };
+    return {
+      render(world, camera) {
+        renderer.getDrawingBufferSize(size);
+        if (main.width !== size.x || main.height !== size.y) {
+          main.setSize(size.x, size.y);
+          a.setSize(Math.max(2, size.x >> 2), Math.max(2, size.y >> 2));
+          b.setSize(a.width, a.height);
+        }
+        renderer.setRenderTarget(main);
+        renderer.render(world, camera);
+        bright.uniforms.src.value = main.texture; bright.uniforms.th.value = look.threshold; run(bright, a);
+        blur.uniforms.src.value = a.texture; blur.uniforms.dir.value.set(1 / a.width, 0); run(blur, b);
+        blur.uniforms.src.value = b.texture; blur.uniforms.dir.value.set(0, 1 / a.height); run(blur, a);
+        final.uniforms.src.value = main.texture; final.uniforms.glow.value = a.texture;
+        final.uniforms.amount.value = look.bloom; final.uniforms.sat.value = look.sat; final.uniforms.contrast.value = look.contrast;
+        run(final, null);
+      }
+    };
+  }
+
+  function applyLevel() {
+    const r = E.renderer, shadows = level > 0;
+    r.setPixelRatio(level === 2 ? Math.min(window.devicePixelRatio || 1, 1.5) : level === 1 ? Math.min(window.devicePixelRatio || 1, 1.25) : 1);
+    r.setSize(window.innerWidth, window.innerHeight);
+    if (r.shadowMap.enabled !== shadows) {
+      r.shadowMap.enabled = shadows;
+      E.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+    }
+    if (grass) grass.visible = level === 2;
+  }
+
+  function watchSpeed(dt) {
+    if (manual || level === 0 || document.hidden) return;
+    if (warm > 0) { warm -= dt; return; }
+    perfT += dt; perfSum += dt; perfN++;
+    if (perfT < 4) return;
+    if (perfSum / perfN > 0.036) {
+      level--; warm = 3;
+      applyLevel();
+      try { localStorage.setItem('rts_gfx_auto', String(level)); } catch (_) {}
+    }
+    perfT = perfSum = perfN = 0;
+  }
+
+  // ---------- Sjene pod postrojbama i tragovi gusjenica ----------
+  let blobs, tracks, trackAt = 0;
+  const MAXB = 500, MAXT = 700, dummy = () => new THREE.Object3D();
+  const obj = { o: null };
+  function makeDecals() {
+    obj.o = dummy();
+    const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);
+    blobs = new THREE.InstancedMesh(flat, new THREE.MeshBasicMaterial({ map: radial('blob', [[0, 'rgba(0,0,0,0.62)'], [0.55, 'rgba(0,0,0,0.38)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false }), MAXB);
+    const strip = canvasTex('track', 64, (g, s) => {
+      g.clearRect(0, 0, s, s);
+      g.fillStyle = 'rgba(40,30,18,0.5)';
+      for (let y = 2; y < s; y += 10) { g.fillRect(6, y, 14, 6); g.fillRect(44, y, 14, 6); }
+    }, false);
+    tracks = new THREE.InstancedMesh(flat, new THREE.MeshBasicMaterial({ map: strip, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), MAXT);
+    [tracks, blobs].forEach(m => { m.count = 0; m.frustumCulled = false; E.scene.add(m); });
+  }
+  function put(mesh, i, x, y, z, ry, sx, sz) {
+    const o = obj.o;
+    o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(sx, 1, sz); o.updateMatrix();
+    mesh.setMatrixAt(i, o.matrix);
+  }
+  function updateDecals(engine) {
+    let n = 0;
+    if (engine.running && engine.map) {
+      for (const u of engine.units) {
+        if (u.dead || !u.mesh || !u.mesh.visible || n >= MAXB) continue;
+        const s = (u.radius || 1) * (u.def.isAir ? 2.2 : 2.6);
+        put(blobs, n++, u.x, engine.getHeight(u.x, u.z) + 0.12, u.z, u.rotY || 0, s, s * 1.15);
+        if (u.def.cat !== 'vehicle' || u.def.isAir) continue;
+        if (u._tx === undefined) { u._tx = u.x; u._tz = u.z; continue; }
+        const d = Math.hypot(u.x - u._tx, u.z - u._tz);
+        if (d < 1.6) continue;
+        if (d < 6 && !engine.map.isOnBridge(u.x, u.z)) {
+          put(tracks, trackAt, u.x, engine.getHeight(u.x, u.z) + 0.09, u.z, Math.atan2(u.x - u._tx, u.z - u._tz), 2.5, 1.8);
+          trackAt = (trackAt + 1) % MAXT;
+          tracks.count = Math.max(tracks.count, trackAt || MAXT);
+          tracks.instanceMatrix.needsUpdate = true;
+        }
+        u._tx = u.x; u._tz = u.z;
+      }
+    }
+    blobs.count = n;
+    blobs.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- Sjene oblaka koje putuju preko krajolika ----------
+  function cloudShadows(map, isNight) {
+    const mesh = map.groundMesh;
+    if (!mesh || isNight) return;
+    const clouds = canvasTex('clouds', 128, (g, s) => {
+      const img = g.createImageData(s, s);
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+        const v = Math.max(0, Math.min(255, (heightAt(x, y, s) - 0.9) * 700)), i = (y * s + x) * 4;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+    });
+    mesh.material.onBeforeCompile = sh => {
+      sh.uniforms.uTime = windU;
+      sh.uniforms.uClouds = { value: clouds };
+      sh.uniforms.uDark = { value: map.def.biome === 'snow' ? 0.1 : 0.2 };
+      sh.vertexShader = 'varying vec2 vCloud;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCloud = (modelMatrix * vec4(position, 1.0)).xz;');
+      sh.fragmentShader = 'uniform float uTime, uDark; uniform sampler2D uClouds; varying vec2 vCloud;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+        '#include <map_fragment>\n diffuseColor.rgb *= 1.0 - uDark * texture2D(uClouds, vCloud / 190.0 + vec2(uTime * 0.006, uTime * 0.0025)).r;');
+    };
+    mesh.material.needsUpdate = true;
+  }
+
   return {
     roundedBox,
-    get quality() { return quality; },
+    get quality() { return high() ? 'high' : 'low'; },
+    get level() { return level; },
+
+    render(engine) {
+      if (level === 2 && post !== false && engine.running) {
+        try {
+          if (!post) post = makePost(engine.renderer);
+          post.render(engine.scene, engine.camera);
+          return;
+        } catch (e) { console.warn('Obrada slike isključena', e); post = false; engine.renderer.setRenderTarget(null); }
+      }
+      engine.renderer.render(engine.scene, engine.camera);
+    },
 
     init(engine) {
       E = engine;
@@ -231,8 +390,8 @@ window.RTS.GFX = (() => {
         if (opts && opts.metalness > 0.25) opts = Object.assign({}, opts, { metalness: 0.25 });
         return makeMat.call(this, key, opts);
       };
-      E.renderer.shadowMap.enabled = high();
-      if (!high()) E.renderer.setPixelRatio(1);
+      applyLevel();
+      makeDecals();
       sky = makeSky();
       sky.frustumCulled = false;
       E.scene.add(sky);
@@ -259,7 +418,7 @@ window.RTS.GFX = (() => {
           const next = high() ? 'low' : 'high';
           if (!confirm(`Grafika: ${next === 'high' ? 'visoka' : 'niska (brža)'}. Igra će se ponovno učitati; bitka se sprema u Auto-Save.`)) return;
           E.saveToSlot('auto', true);
-          try { localStorage.setItem('rts_gfx', next); } catch (_) {}
+          try { localStorage.setItem('rts_gfx', next); localStorage.removeItem('rts_gfx_auto'); } catch (_) {}
           location.reload();
         });
         bar.prepend(btn);
@@ -280,8 +439,11 @@ window.RTS.GFX = (() => {
       // Ukupno svjetlo na ravnom tlu drži se oko 1.0 da boje (osobito snijeg) ne izgore u bijelo
       engine.ambLight.color.setHex(day ? 0xcfe4ff : 0x5570a8);
       engine.ambLight.groundColor.setHex(w.isSnow ? 0x8a97a8 : 0x4a4632);
-      engine.ambLight.intensity = day ? (w.isSnow ? 0.62 : 0.85) : 1.7;
-      engine.sunLight.intensity = day ? (w.isSnow ? 0.55 : w.hasFog ? 0.75 : 0.95) : 0.95;
+      engine.ambLight.intensity = day ? (w.isSnow ? 0.6 : 0.76) : 1.6;
+      engine.sunLight.intensity = day ? (w.isSnow ? 0.55 : w.hasFog ? 0.82 : 1.08) : 0.95;
+      look = !day ? { bloom: 0.7, threshold: 0.68, sat: 1.08, contrast: 1.06 }
+        : (w.isSnow || def.biome === 'snow') ? { bloom: 0.18, threshold: 0.93, sat: 0.96, contrast: 1.07 }
+        : { bloom: 0.5, threshold: 0.78, sat: 1.14, contrast: 1.07 };
       if (day && !w.isSnow) engine.sunLight.color.setHex(def.sunColor || 0xffedcc);
 
       // Magla počinje iza područja igre
@@ -303,11 +465,15 @@ window.RTS.GFX = (() => {
       enhanceTerrain(map, w);
       grass = makeGrass(map);
       if (grass) map.group.add(grass);
+      cloudShadows(map, w.isNight);
+      warm = 4; perfT = perfSum = perfN = 0;
     },
 
     clear() {
       parts.splice(0).forEach(p => { fxGroup.remove(p.s); free.push(p.s); });
       lights.forEach(l => { l.life = 0; l.light.intensity = 0; });
+      if (tracks) { tracks.count = 0; trackAt = 0; }
+      if (blobs) blobs.count = 0;
     },
 
     explosion(x, y, z, r) {
@@ -377,7 +543,28 @@ window.RTS.GFX = (() => {
         l.light.intensity = l.peak * (l.life / l.max);
       });
 
+      updateDecals(engine);
       if (!dt) return;
+      watchSpeed(rawDt);
+
+      // Trzaj cijevi pri paljbi
+      for (const list of [engine.units, engine.buildings]) for (const e of list) {
+        const t = e.mesh && e.mesh.userData.turret;
+        if (!t || e.dead || (!e._kick && !e._kicked)) continue;
+        const base = t.userData.base || (t.userData.base = t.position.clone());
+        const k = e._kick || 0;
+        t.position.set(base.x - Math.sin(t.rotation.y) * k, base.y, base.z - Math.cos(t.rotation.y) * k);
+        e._kicked = k > 0;
+        e._kick = Math.max(0, k - dt * 2.4);
+      }
+      // Olupine gore i dime
+      for (const ef of engine.effects) {
+        if (ef.kind !== 'wreck' || Math.random() > dt * 6) continue;
+        const p = ef.mesh.position;
+        if (ef.life > 6) spawn({ map: fireT(), add: true, x: p.x + rnd(1), y: p.y + 1, z: p.z + rnd(1), size: 1.4, vy: 2, life: 0.45 });
+        this.smoke(p.x, p.y + 1.4, p.z);
+      }
+
       for (const u of engine.units) {
         if (u.dead || !u.mesh || !u.mesh.visible || u.def.isAir) continue;
         const moving = u._lx !== undefined && Math.hypot(u.x - u._lx, u.z - u._lz) > 0.2 * dt;

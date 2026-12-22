@@ -152,7 +152,7 @@ window.RTS.ENGINE = (() => {
 
     // Menu state
     menuCampFaction: 'hv',
-    menuCampDiff: 'easy',
+    menuCampDiff: (() => { try { return localStorage.getItem('rts_diff') || 'easy'; } catch (_) { return 'easy'; } })(),
     menuSkFaction: 'hv',
     menuSkDiff: 'easy',
     menuSkRes: 6000,
@@ -225,6 +225,29 @@ window.RTS.ENGINE = (() => {
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(window.innerWidth, window.innerHeight);
       });
+    },
+
+    // Ponašanje AI-a za svaku od 6 razina (prije su Brutalno/Pakao/Noćna mora dobivale vrijednosti kao Lako)
+    _ai() {
+      const i = Math.max(0, ['easy', 'medium', 'hard', 'brutal', 'hell', 'nightmare'].indexOf(this.difficulty));
+      const T = {
+        maxDef: [1, 2, 3, 3, 4, 4], cap: [16, 26, 36, 42, 48, 56], stealthCap: [4, 5, 7, 8, 9, 10],
+        microCd: [2.6, 1.5, 1.2, 1.0, 0.8, 0.7], minGroup: [4, 5, 6, 6, 7, 7], strikeCd: [36, 24, 18, 16, 14, 12],
+        harass: [0, 58, 42, 36, 30, 26], pincer: [0, 44, 32, 28, 24, 22], patrol: [30, 22, 16, 14, 12, 10],
+        interval: [68, 48, 35, 30, 27, 24], survive: [90, 70, 55, 48, 42, 38], minWave: [40, 30, 28, 24, 22, 20],
+        waveCount: [2, 3, 5, 6, 7, 8], share: [0.5, 0.72, 0.85, 0.9, 0.95, 0.95], artCd: [0, 130, 115, 90, 75, 60],
+        raid: [1, 2, 3, 4, 5, 6], eventIvl: [46, 42, 32, 30, 28, 26], survEvent: [70, 70, 55, 52, 50, 46],
+        supply: [750, 450, 450, 350, 300, 250], grace: [60, 40, 28, 22, 18, 14], sight: [24, 28, 32, 34, 36, 38],
+        repair: [0, 4, 7, 9, 11, 14], rally: [0, 9, 9, 8, 7, 6],
+        ceil: [20, 30, 40, 46, 52, 60]
+      };
+      const o = { level: i };
+      Object.keys(T).forEach(k => { o[k] = T[k][i]; });
+      return o;
+    },
+
+    _enemyHpMult() {
+      return ({ easy: 0.85, medium: 1.0, hard: 1.15, brutal: 1.3, hell: 1.45, nightmare: 1.6 })[this.difficulty] || 1;
     },
 
     _getDiffCfg(diff) {
@@ -320,6 +343,7 @@ window.RTS.ENGINE = (() => {
           I18N.setLang(btn.dataset.lang);
           I18N.applyDOM();
           this.renderMissionList();
+          this._showDiffInfo();
           this.renderTechTree();
           this.renderSaveSlots('save-slots-menu', false);
       this._updateMapSelectNames();
@@ -348,7 +372,11 @@ window.RTS.ENGINE = (() => {
       });
       this._bindSegGroup('#camp-diff-group', 'diff', val => {
         this.menuCampDiff = val;
+        try { localStorage.setItem('rts_diff', val); } catch (_) {}
+        this._showDiffInfo();
       });
+      document.querySelectorAll('#camp-diff-group .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === this.menuCampDiff));
+      this._showDiffInfo();
 
       // Brza bitka postavke
       this._bindSegGroup('#sk-faction', 'val', val => { this.menuSkFaction = val; });
@@ -370,7 +398,6 @@ window.RTS.ENGINE = (() => {
       });
 
       // Brifing
-      this._bindSegGroup('#br-diff', 'val', val => { this.menuCampDiff = val; });
       document.getElementById('btn-br-cancel').addEventListener('click', () => {
         document.getElementById('briefing-modal').classList.add('hidden');
       });
@@ -651,6 +678,26 @@ window.RTS.ENGINE = (() => {
       });
     },
 
+    _diffName(d) {
+      const b = document.querySelector(`#camp-diff-group .seg-btn[data-diff="${d}"]`);
+      return b ? b.textContent.trim() : d;
+    },
+
+    _showDiffInfo() {
+      const el = document.getElementById('diff-info');
+      if (!el) return;
+      const lang = ['de', 'en'].includes(I18N.lang) ? I18N.lang : 'hr';
+      const T = {
+        easy: ['Slabiji neprijatelj, prvi napad nakon 60 s, mali valovi bez topništva.', 'Schwacher Gegner, erste Welle nach 60 s, kleine Wellen ohne Artillerie.', 'Weak enemy, first wave after 60 s, small waves, no artillery.'],
+        medium: ['Okuplja se prije napada, gađa slabo branjene zgrade, popravlja bazu.', 'Sammelt sich vor dem Angriff, zielt auf schwach verteidigte Gebäude, repariert.', 'Regroups before attacking, targets weakly defended buildings, repairs.'],
+        hard: ['Veća vojska, češći valovi, kliješta i topništvo.', 'Größere Armee, häufigere Wellen, Zangenangriffe und Artillerie.', 'Bigger army, more frequent waves, pincers and artillery.'],
+        brutal: ['Jači i izdržljiviji neprijatelj, brzi prepadi na tvoju ekonomiju.', 'Stärkerer, zäherer Gegner, schnelle Überfälle auf deine Wirtschaft.', 'Tougher enemy, fast raids on your economy.'],
+        hell: ['Veliki valovi svakih pola minute ili brže. Gradi obranu odmah.', 'Große Wellen alle 30 s oder schneller. Sofort verteidigen.', 'Big waves every 30 s or faster. Build defences at once.'],
+        nightmare: ['Sve protiv tebe: najveća vojska, najmanje novca, bez milosti.', 'Alles gegen dich: größte Armee, wenigstes Geld.', 'Everything against you: biggest army, least money.']
+      };
+      el.textContent = (T[this.menuCampDiff] || T.easy)[lang === 'de' ? 1 : lang === 'en' ? 2 : 0];
+    },
+
     openBriefing(m) {
       this.briefingMission = m;
       const lang = I18N.lang;
@@ -673,10 +720,8 @@ window.RTS.ENGINE = (() => {
       });
       document.getElementById('br-units').textContent = uniqUnits.join(', ');
 
-      // Sinkroniziraj težinu
-      document.querySelectorAll('#br-diff .seg-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.val === this.menuCampDiff);
-      });
+      const dfEl = document.getElementById('br-diffname');
+      if (dfEl) dfEl.textContent = this._diffName(this.menuCampDiff);
       const mutEl = document.getElementById('br-mutators');
       if (mutEl) {
         const mutNames = (m.mutators || []).map(k => {
@@ -726,7 +771,7 @@ window.RTS.ENGINE = (() => {
         if (this.mode === 'campaign' && this.mission) {
           const maxId = (MISSIONS.ALL && MISSIONS.ALL.length) || 75;
           const nextId = this.mission.id < maxId ? this.mission.id + 1 : 1;
-          this.startMission(nextId, this.difficulty);
+          this.startMission(nextId, this.menuCampDiff);
         } else {
           this.startSkirmish({
             faction: this.playerFaction,
@@ -1020,7 +1065,7 @@ window.RTS.ENGINE = (() => {
       this.camAngle = Math.PI * 0.25;
 
       this.aiTimer = 6;
-      this.aiWaveTimer = Math.min(16, this.diffCfg.aiGraceSec || 14);
+      this.aiWaveTimer = this._ai().grace;
       this.crateTimer = 25;
       this.autosaveTimer = 60;
 
@@ -1030,9 +1075,11 @@ window.RTS.ENGINE = (() => {
       const lang = I18N.lang;
       const codeEl = document.getElementById('hud-mission-code');
       const nameEl = document.getElementById('hud-mission-name');
-      if (codeEl) codeEl.textContent = (this.mission ? (this.mission.code || ('#' + this.mission.id)) : 'PVP') + ' • E' + (this.battleEpoch || 1);
+      if (codeEl) codeEl.textContent = (this.mission ? (this.mission.code || ('#' + this.mission.id)) : 'PVP') + ' • E' + (this.battleEpoch || 1) + ' • ' + this._diffName(this.difficulty);
       if (nameEl) nameEl.textContent = this.mission ? (this.mission.title[lang] || this.mission.title.hr) : (lang === 'de' ? 'Schnellgefecht' : lang === 'en' ? 'Skirmish' : 'Brza bitka');
       document.getElementById('hud-objective').textContent = objText;
+      const oldMut = document.getElementById('hud-mutators');
+      if (oldMut) { oldMut.textContent = ''; oldMut.classList.add('hidden'); }
 
       const isTimedMode = this.mission && ['survive', 'convoy', 'control_points', 'siege_surrender'].includes(this.mission.objType);
       if (isTimedMode && this.surviveLeft <= 0) this.surviveLeft = (this.mission && this.mission.surviveSec) || 140;
@@ -1399,11 +1446,11 @@ window.RTS.ENGINE = (() => {
       // Pametni taktički AI: fokusira ranjene/konvoj/sanitet i pregrupira besposlene neprijatelje
       st.aiTacticCd -= dt;
       if (st.aiTacticCd <= 0) {
-        st.aiTacticCd = 2.4;
+        st.aiTacticCd = this._ai().microCd + 0.8;
         const prioTarget = pUnits.find(u => u.isConvoyTruck) || pUnits.find(u => u.def.healer) || pUnits[0];
         eUnits.forEach(eu => {
           if (eu.dead || eu._cabinGuard) return;
-          const nearP = pUnits.find(pu => Math.hypot(pu.x - eu.x, pu.z - eu.z) <= 28);
+          const nearP = pUnits.find(pu => Math.hypot(pu.x - eu.x, pu.z - eu.z) <= this._ai().sight);
           if (nearP && !eu.attackTarget) {
             eu.attackTarget = prioTarget && Math.hypot(prioTarget.x - eu.x, prioTarget.z - eu.z) <= 32 ? prioTarget : nearP;
             eu.moveTarget = { x: eu.attackTarget.x, z: eu.attackTarget.z };
@@ -2173,7 +2220,7 @@ window.RTS.ENGINE = (() => {
       this.scene.add(mesh);
 
       const techB = (TECH && faction === this.playerFaction) ? TECH.getBonuses() : { buildHpMult: 1.0 };
-      const hpMult = faction === this.playerFaction ? this.diffCfg.playerHpMult * techB.buildHpMult : 1.0;
+      const hpMult = faction === this.playerFaction ? this.diffCfg.playerHpMult * techB.buildHpMult : this._enemyHpMult();
       const maxHp = Math.round(def.hp * hpMult);
       const b = {
         id: this.nextId++,
@@ -2236,7 +2283,7 @@ window.RTS.ENGINE = (() => {
       const techB = (TECH && faction === this.playerFaction) ? TECH.getBonuses() : { hpMult: 1.0 };
       const evo = (TECH && faction === 'hv') ? TECH.getUnitEvolution(typeId, this.battleEpoch, faction) : null;
       const evoHp = evo ? evo.hp : 1.0;
-      const hpMult = faction === this.playerFaction ? this.diffCfg.playerHpMult * techB.hpMult * evoHp : 1.0;
+      const hpMult = faction === this.playerFaction ? this.diffCfg.playerHpMult * techB.hpMult * evoHp : this._enemyHpMult();
       const u = {
         id: this.nextId++,
         kind: 'unit',
@@ -3188,7 +3235,8 @@ window.RTS.ENGINE = (() => {
       }
 
       if (window.RTS.GFX) window.RTS.GFX.frame(this, this.running && !this.paused ? dt : 0, rawDt);
-      this.renderer.render(this.scene, this.camera);
+      if (window.RTS.GFX) window.RTS.GFX.render(this);
+      else this.renderer.render(this.scene, this.camera);
     },
 
     _updateCamera(dt) {
@@ -3307,6 +3355,7 @@ window.RTS.ENGINE = (() => {
         if (u.def.isHarvester) {
           this._updateHarvester(u, dt);
         } else {
+          this._idleBrain(u);
           this._moveGroundUnit(u, dt);
         }
 
@@ -3522,6 +3571,7 @@ window.RTS.ENGINE = (() => {
 
     _findTargetFor(attacker, weapon) {
       const range = weapon.range;
+      const smart = attacker.faction === this.playerFaction || this._ai().level > 0;
       let best = null, bestScore = Infinity;
 
       // 1. Presretanje aviona zračnog udara / padobranskog transporta (za PZO)
@@ -3538,7 +3588,10 @@ window.RTS.ENGINE = (() => {
         if (u.dead || u.faction === attacker.faction || u.garrisonedIn) continue;
         if (!this._canHit(weapon, u)) continue;
         const d = Math.hypot(u.x - attacker.x, u.z - attacker.z);
-        if (d <= range && d < bestScore) { bestScore = d; best = u; }
+        if (d > range) continue;
+        // Niži rezultat = bolja meta: oružje bira ono protiv čega je jako, ranjene i naoružane
+        const score = !smart ? d : d - 12 * (this._calcTypeDamage(1, weapon, u) - 1) - 7 * (1 - u.hp / u.maxHp) - (u.def.weapon ? 4 : 0);
+        if (score < bestScore) { bestScore = score; best = u; }
       }
       if (best) return best;
 
@@ -3633,6 +3686,7 @@ window.RTS.ENGINE = (() => {
         const heavy = ['shell', 'arty', 'rocket', 'sam', 'missile'].includes(w.proj);
         const dir = Math.atan2(target.x - attacker.x, target.z - attacker.z);
         const reach = attacker.kind === 'building' ? 3 : attacker.def.cat === 'infantry' ? 1 : 3.2;
+        attacker._kick = heavy ? 0.5 : 0;
         window.RTS.GFX.muzzle(attacker.x + Math.sin(dir) * reach, sy, attacker.z + Math.cos(dir) * reach, heavy);
         window.RTS.GFX.projectile(mesh, heavy ? 0xff8a30 : 0xffe9a0, heavy ? 2.2 : 0.9);
       }
@@ -3761,6 +3815,7 @@ window.RTS.ENGINE = (() => {
       if (!ent || ent.dead) return;
       const dmgFinal = (ent.faction === this.playerFaction && this.activeBuffs.hold > 0) ? amount * 0.60 : amount;
       ent.hp -= dmgFinal;
+      this._reactToHit(ent, attacker);
 
       // Upozorenje ako neprijatelj napada igračevu bazu
       if (ent.kind === 'building' && ent.faction === this.playerFaction) {
@@ -4011,7 +4066,7 @@ window.RTS.ENGINE = (() => {
       if (this.eventTimer > 0) return;
       this.eventCount++;
       const isSurv = Boolean(this.mission && this.mission.objType === 'survive');
-      this.eventTimer = isSurv ? (this.difficulty === 'hard' ? 55 : 70) : (this.difficulty === 'hard' ? 32 : 42);
+      this.eventTimer = isSurv ? this._ai().survEvent : this._ai().eventIvl;
 
       const isStealth = Boolean(this.mission && (this.mission.isStealth || !this.mission.pBuilds || this.mission.pBuilds.length === 0));
       const pAnchor = this.buildings.find(b => !b.dead && b.faction === this.playerFaction)
@@ -4023,7 +4078,7 @@ window.RTS.ENGINE = (() => {
       const roll = this.eventCount % 3;
       if (roll === 1) {
         // Saveznička opskrba / pojačanje (uvijek pomaže da igrač može probiti)
-        this.credits[this.playerFaction] += this.difficulty === 'easy' ? 750 : 450;
+        this.credits[this.playerFaction] += this._ai().supply;
         const reinType = isStealth ? 'medic' : (this.eventCount % 6 === 1 ? 'apc' : 'at');
         const rx = Math.max(-136, Math.min(136, pAnchor.x + (Math.random() - 0.5) * 14));
         const rz = Math.max(-136, Math.min(136, pAnchor.z + (Math.random() - 0.5) * 14));
@@ -4033,7 +4088,7 @@ window.RTS.ENGINE = (() => {
         AUDIO.eva(I18N.lang === 'en' ? 'Supply drop & reinforcements!' : 'Stiže opskrba i pojačanje!', true);
       } else if (roll === 2) {
         // Bočni neprijateljski prepad (skaliran po težini)
-        const count = this.difficulty === 'hard' ? 3 : this.difficulty === 'medium' ? 2 : 1;
+        const count = this._ai().raid;
         const pool = isStealth ? ['rifle', 'scout'] : ['rifle', 'at', 'apc'];
         for (let i = 0; i < count; i++) {
           const t = pool[Math.floor(Math.random() * pool.length)];
@@ -4086,7 +4141,7 @@ window.RTS.ENGINE = (() => {
           for (const bType of plan) {
             const bDef = DATA.BUILDINGS[bType];
             const count = this.buildings.filter(b => !b.dead && b.faction === f && b.typeId === bType).length;
-            const maxDef = this.difficulty === 'hard' ? 3 : this.difficulty === 'medium' ? 2 : 1;
+            const maxDef = this._ai().maxDef;
             const want = (bType === 'power' && this.isLowPower(f))
               ? count + 1
               : (bType === 'bunker' || bType === 'aabattery' || bType === 'turret')
@@ -4112,10 +4167,10 @@ window.RTS.ENGINE = (() => {
         const pDef   = pBuildsNow.filter(b => ['bunker', 'turret', 'aabattery'].includes(b.typeId)).length;
 
         const combatUnits = this.units.filter(u => !u.dead && u.faction === f && !u.def.isHarvester);
-        const baseCap = this.difficulty === 'hard' ? 36 : this.difficulty === 'medium' ? 26 : 18;
+        const baseCap = this._ai().cap;
         const cap = isStealth
-          ? (this.difficulty === 'hard' ? 7 : this.difficulty === 'medium' ? 5 : 4)
-          : Math.max(8, Math.round(baseCap * aggro));
+          ? this._ai().stealthCap
+          : Math.min(this._ai().ceil, Math.max(8, Math.round(baseCap * aggro)));
 
         if (combatUnits.length < cap) {
           const pool = ['rifle', 'at', 'apc'];
@@ -4181,7 +4236,8 @@ window.RTS.ENGINE = (() => {
 
       // Taktički mikro svakih 1.6s: fokusirana vatra + povlačenje oštećenih vozila + hitna obrana baze
       if (this.aiBrain.microCd <= 0 && eCombat.length > 0 && pAllUnits.length > 0) {
-        this.aiBrain.microCd = this.difficulty === 'easy' ? 2.4 : 1.5;
+        this.aiBrain.microCd = this._ai().microCd;
+        this._aiUpkeep();
 
         // 1) Hitna obrana baze ako igrač napada AI zgrade
         const threatNearBase = eHQ && pAllUnits.find(pu => Math.hypot(pu.x - eHQ.x, pu.z - eHQ.z) < 44);
@@ -4225,11 +4281,11 @@ window.RTS.ENGINE = (() => {
       }
 
       // 3b. Koordinirani udarni val (grupiranje 4–7 jedinica umjesto slanja po 1!)
-      const minGroup = this.difficulty === 'easy' ? 4 : (this.difficulty === 'medium' ? 5 : 6);
+      const minGroup = this._ai().minGroup;
       if (this.aiBrain.strikeCd <= 0 && !isStealth) {
         const readySquad = eCombat.filter(u => !u.attackTarget && !u._retreating);
         if (readySquad.length >= minGroup && (pAllUnits.length > 0 || pAllBuilds.length > 0)) {
-          this.aiBrain.strikeCd = this.difficulty === 'easy' ? 32 : (this.difficulty === 'medium' ? 24 : 18);
+          this.aiBrain.strikeCd = this._ai().strikeCd;
           // Cilj: ili aktivna zona koju igrač drži, ili najslabiji bok baze
           let targetPt = null;
           if (this.dirState && this.dirState.zones && this.dirState.zones.length) {
@@ -4264,7 +4320,7 @@ window.RTS.ENGINE = (() => {
 
       // 3c. Povremeni brzi prepad na igračeve harvestere/ekonomiju (samo medium+ težina)
       if (this.aiBrain.harassCd <= 0 && !isStealth && this.difficulty !== 'easy') {
-        this.aiBrain.harassCd = this.difficulty === 'medium' ? 58 : 42;
+        this.aiBrain.harassCd = this._ai().harass;
         const pHarv = pAllUnits.find(u => u.def.isHarvester);
         const fastRaiders = eCombat.filter(u => !u.attackTarget && ['scout', 'apc', 'heli_attack', 'tank_med'].includes(u.typeId)).slice(0, 3);
         if (pHarv && fastRaiders.length >= 2) {
@@ -4309,7 +4365,7 @@ window.RTS.ENGINE = (() => {
         const ready = eCombat.filter(u => !u.attackTarget && !u._retreating && !u.def.isAir);
         const mainTgt = pAllBuilds.find(b => b.typeId === 'hq' || b.typeId === 'warfactory') || pAllBuilds[0] || pAllUnits[0];
         if (ready.length >= 6 && mainTgt) {
-          this.aiBrain.pincerCd = this.difficulty === 'hard' ? 32 : 44;
+          this.aiBrain.pincerCd = this._ai().pincer;
           const half = Math.floor(ready.length / 2);
           const baseAng = Math.atan2(mainTgt.z - eOrigin.z, mainTgt.x - eOrigin.x);
           ready.slice(0, half).forEach((u, i) => {
@@ -4335,7 +4391,7 @@ window.RTS.ENGINE = (() => {
       // 3d. Pametne patrole i bočni izvidnici
       this.aiPatrolTimer -= dt;
       if (this.aiPatrolTimer <= 0) {
-        this.aiPatrolTimer = this.difficulty === 'hard' ? 16 : this.difficulty === 'medium' ? 22 : 28;
+        this.aiPatrolTimer = this._ai().patrol;
         const eUnits = this.units.filter(u => !u.dead && u.faction === f && !u.def.isHarvester && !u.moveTarget && !u.attackTarget);
         const pTargets = this.buildings.filter(b => !b.dead && b.faction === this.playerFaction);
         if (eUnits.length > 0 && pTargets.length > 0) {
@@ -4363,18 +4419,17 @@ window.RTS.ENGINE = (() => {
         const elapsed = Math.max(0, totalSec - (this.surviveLeft || 0));
         const progress = isSurvive ? Math.min(1, elapsed / Math.max(1, totalSec)) : 0.5;
 
-        const baseInterval = isSurvive
-          ? (this.difficulty === 'hard' ? 55 : this.difficulty === 'medium' ? 70 : 85)
-          : (this.difficulty === 'hard' ? 35 : this.difficulty === 'medium' ? 48 : 62);
-        this.aiWaveTimer = Math.max(28, (baseInterval * waveMult) / Math.max(0.7, Math.min(1.4, aggro)));
+        const prof = this._ai();
+        const baseInterval = isSurvive ? prof.survive : prof.interval;
+        this.aiWaveTimer = Math.max(prof.minWave, (baseInterval * waveMult) / Math.max(0.7, Math.min(1.4, aggro)));
 
-        const target = this.buildings.find(b => !b.dead && b.faction === this.playerFaction)
-          || this.units.find(u => !u.dead && u.faction === this.playerFaction);
+        const target = this._pickRaidTarget(f);
         if (!target) return;
 
         const phaseMult = progress < 0.25 ? 0.80 : progress < 0.65 ? 1.05 : 1.30;
-        const diffCount = this.difficulty === 'hard' ? 5 : this.difficulty === 'medium' ? 3 : 2;
-        const waveSpawnCount = Math.max(2, Math.round(diffCount * phaseMult));
+        const diffCount = prof.waveCount;
+        const alive = this.units.filter(u => !u.dead && u.faction === f && !u.def.isHarvester).length;
+        const waveSpawnCount = Math.max(0, Math.min(Math.round(prof.ceil * 1.2) - alive, Math.max(2, Math.round(diffCount * phaseMult))));
         const ep = Number(this.battleEpoch) || 1;
         let pool;
         if (ep <= 1) {
@@ -4399,18 +4454,10 @@ window.RTS.ENGINE = (() => {
 
         // Pošalji sve nove jedinice + većinu postojećih neprijateljskih snaga u napad
         const attackers = this.units.filter(u => !u.dead && u.faction === f && !u.def.isHarvester);
-        const share = this.difficulty === 'hard' ? 0.85 : this.difficulty === 'medium' ? 0.72 : 0.60;
+        const share = prof.share;
         const waveSize = Math.max(spawned.length, Math.ceil(attackers.length * share));
         const waveGroup = [...new Set([...spawned, ...attackers.slice(0, waveSize)])];
-        waveGroup.forEach((u, idx) => {
-          const jitterX = ((idx % 3) - 1) * 4.5;
-          const jitterZ = (Math.floor(idx / 3) - 1) * 4.5;
-          if (u.def.isAir) AIR.orderAttack(u, target, this);
-          else {
-            u.attackTarget = target;
-            u.moveTarget = { x: target.x + jitterX, z: target.z + jitterZ };
-          }
-        });
+        this._sendWave(waveGroup, target, origin);
 
         const waveNum = Math.min(8, Math.max(1, Math.floor(progress * 7) + 1));
         const waveBonus = ({ easy: 240, medium: 140, hard: 80, brutal: 40, hell: 0, nightmare: 0 })[this.difficulty] || 0;
@@ -4424,8 +4471,114 @@ window.RTS.ENGINE = (() => {
 
         if (this.difficulty !== 'easy' && !(this.supportCd[f].artillery > 0)) {
           AIR.launchSupport('artillery', f, target.x, target.z, this);
-          this.supportCd[f].artillery = 115;
+          this.supportCd[f].artillery = prof.artCd;
         }
+      }
+    },
+
+    // Cilja najvrjedniju, a najslabije branjenu zgradu (na Lakom samo prvu koju nađe)
+    _pickRaidTarget(f) {
+      const builds = this.buildings.filter(b => !b.dead && b.faction === this.playerFaction);
+      const units = this.units.filter(u => !u.dead && u.faction === this.playerFaction);
+      if (!builds.length) return units[0];
+      if (this._ai().level === 0) return builds[0];
+      const value = { refinery: 40, warfactory: 36, airfield: 36, power: 32, advpower: 30, tech: 30, hq: 26, radar: 24, barracks: 22 };
+      const origin = (this.map && this.map.enemySpawn) || { x: 70, z: -70 };
+      let best = builds[0], bestScore = -Infinity;
+      for (const b of builds) {
+        let guard = 0;
+        for (const u of units) if (u.def.weapon && Math.hypot(u.x - b.x, u.z - b.z) < 26) guard += 5;
+        for (const d of builds) if (d.def.weapon && Math.hypot(d.x - b.x, d.z - b.z) < 24) guard += 9;
+        const score = (value[b.typeId] || 12) - guard - Math.hypot(b.x - origin.x, b.z - origin.z) * 0.08 + Math.random() * 6;
+        if (score > bestScore) { bestScore = score; best = b; }
+      }
+      return best;
+    },
+
+    // Val se prvo okupi na pola puta pa udari zajedno
+    _sendWave(group, target, origin) {
+      const prof = this._ai();
+      const spread = (idx) => ({ x: ((idx % 4) - 1.5) * 4.5, z: (Math.floor(idx / 4) - 1) * 4.5 });
+      const clamp = v => Math.max(-136, Math.min(136, v));
+      const attack = list => list.forEach((u, idx) => {
+        if (u.dead || target.dead) return;
+        if (u.def.isAir) { AIR.orderAttack(u, target, this); return; }
+        const j = spread(idx);
+        u.attackTarget = target;
+        u.moveTarget = { x: target.x + j.x, z: target.z + j.z };
+      });
+      const rx = clamp(origin.x + (target.x - origin.x) * 0.5);
+      const rz = clamp(origin.z + (target.z - origin.z) * 0.5);
+      if (!prof.rally || !this.map.isPassable(rx, rz, false)) { attack(group); return; }
+      group.forEach((u, idx) => {
+        if (u.def.isAir) return;
+        const j = spread(idx);
+        u.attackTarget = null;
+        u.moveTarget = { x: clamp(rx + j.x), z: clamp(rz + j.z) };
+      });
+      this.later(prof.rally, () => { if (this.running) attack(group); });
+    },
+
+    // AI obnavlja kamion za rudu i popravlja zgrade kad nije pod vatrom
+    _aiUpkeep() {
+      if (this.mission && (this.mission.scripted || this.mission.directorMode || this.mission.noBase)) return;
+      const f = this.enemyFaction, prof = this._ai();
+      const ref = this.buildings.find(b => !b.dead && !b.constructing && b.faction === f && b.typeId === 'refinery');
+      const harv = DATA.UNITS.harvester;
+      if (prof.level > 0 && ref && harv && this.credits[f] >= harv.cost
+        && !this.units.some(u => !u.dead && u.faction === f && u.def.isHarvester)) {
+        this.credits[f] -= harv.cost;
+        this.spawnUnit('harvester', f, ref.x + 7, ref.z + 7);
+      }
+      if (!prof.repair) return;
+      for (const b of this.buildings) {
+        if (b.dead || b.constructing || b.faction !== f || b.hp >= b.maxHp || this.credits[f] < 20) continue;
+        if (this.time - (b._hitAt || -99) < 8) continue;
+        b.hp = Math.min(b.maxHp, b.hp + prof.repair * prof.microCd);
+        this.credits[f] -= 12;
+      }
+    },
+
+    // Pametnije postrojbe: uzvraćaju vatru, pomažu jedna drugoj, kamion bježi kući
+    _reactToHit(ent, attacker) {
+      ent._hitAt = this.time;
+      if (ent.kind !== 'unit' || !attacker || attacker.dead || !attacker.kind || attacker.faction === ent.faction) return;
+      if (ent.def.isHarvester) { if (ent.cargo > 0) ent.harvestState = 'to_ref'; return; }
+      // U tihim misijama (mine, zasjede) igračeve postrojbe ne kreću same
+      if (ent.faction === this.playerFaction && this.mission && (this.mission.scripted || this.mission.noBase)) return;
+      if (attacker.isAir || (attacker.def && attacker.def.isAir)) return;
+      const help = [ent, ...this._unitsNear(ent.x, ent.z, 14).filter(o => o !== ent && !o.dead && o.faction === ent.faction && Math.hypot(o.x - ent.x, o.z - ent.z) < 14)];
+      for (const u of help) {
+        const w = u.def.weapon;
+        if (!w || u.def.isAir || u.def.isHarvester || u.garrisonedIn || u.moveTarget || u.attackTarget || !this._canHit(w, attacker)) continue;
+        const d = Math.hypot(attacker.x - u.x, attacker.z - u.z);
+        if (d <= w.range || d > w.range + 18) continue;
+        u._guard = { x: u.x, z: u.z };
+        u.attackTarget = attacker;
+      }
+    },
+
+    // Sanitet sam prilazi ranjenima; postrojba se nakon potjere vraća na položaj
+    _idleBrain(u) {
+      if (u._guard) {
+        const t = u.attackTarget;
+        const lost = !t || t.dead || Math.hypot(u.x - u._guard.x, u.z - u._guard.z) > 24;
+        if (t && !lost && !u.moveTarget) return;
+        if (lost && (!t || t.kind === 'unit')) {
+          u.attackTarget = null;
+          u.moveTarget = { x: u._guard.x, z: u._guard.z };
+        }
+        u._guard = null;
+        return;
+      }
+      if (u.def.healer && !u.moveTarget && !u.attackTarget) {
+        let best = null, bd = 24;
+        for (const a of this.units) {
+          if (a === u || a.dead || a.garrisonedIn || a.faction !== u.faction || a.def.cat !== 'infantry' || a.hp > a.maxHp * 0.8) continue;
+          const d = Math.hypot(a.x - u.x, a.z - u.z);
+          if (d < bd) { bd = d; best = a; }
+        }
+        if (best && bd > u.def.healRadius * 0.7) u.moveTarget = { x: best.x, z: best.z };
       }
     },
 
