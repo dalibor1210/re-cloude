@@ -1016,7 +1016,7 @@ window.RTS.ENGINE = (() => {
       } else {
         this.camTarget.set(this.map.playerSpawn.x + 8, 0, this.map.playerSpawn.z - 8);
       }
-      this.camDist = 72;
+      this.camDist = window.innerWidth < window.innerHeight ? 54 : 72;
       this.camAngle = Math.PI * 0.25;
 
       this.aiTimer = 6;

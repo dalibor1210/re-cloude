@@ -24,8 +24,8 @@ window.RTS.MODELS3D = {
   },
 
   FACTION_COLORS: {
-    hv: { primary: 0x45633e, trim: 0x2c82c9, light: 0x5dade2, dark: 0x2a3b26, stripe: 0xe74c3c },
-    sv: { primary: 0x555b3e, trim: 0xc0392b, light: 0xe74c3c, dark: 0x333827, stripe: 0xf1c40f }
+    hv: { primary: 0x739a5c, trim: 0x3d9be8, light: 0x5dade2, dark: 0x4f6a45, stripe: 0xe74c3c },
+    sv: { primary: 0x8a8c5a, trim: 0xd9483a, light: 0xe74c3c, dark: 0x5c6040, stripe: 0xf1c40f }
   },
 
   _mats: {},
@@ -166,9 +166,9 @@ window.RTS.MODELS3D = {
   _commonMats() {
     return {
       concrete: this._mat('concrete', { color: 0x9aa0a6, map: this._getTex('concrete'), roughness: 0.62, metalness: 0.06 }),
-      asphalt:  this._mat('asphalt',  { color: 0x2f3439, roughness: 0.622, metalness: 0.05 }),
+      asphalt:  this._mat('asphalt',  { color: 0x50575e, roughness: 0.622, metalness: 0.05 }),
       steel:    this._mat('steel',    { color: 0x67727c, map: this._getTex('metal'), roughness: 0.42, metalness: 0.7 }),
-      darkSteel:this._mat('dsteel',   { color: 0x282e34, roughness: 0.5, metalness: 0.65 }),
+      darkSteel:this._mat('dsteel',   { color: 0x4a535c, roughness: 0.5, metalness: 0.65 }),
       hazard:   this._mat('hazard',   { map: this._getTex('hazard'), roughness: 0.6, metalness: 0.15 }),
       glass:    this._mat('glass',    { color: 0x85c1e9, emissive: 0x1b4f72, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.88 }),
       windowLit:this._mat('winlit',   { color: 0xf9e79f, emissive: 0xf39c12, emissiveIntensity: 0.75, roughness: 0.2 }),

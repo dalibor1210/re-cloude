@@ -545,7 +545,7 @@ window.RTS.MAPS = {
 
     // Trees (varied by biome: snowy pines, cypresses, dark forest pines, broadleaf)
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4e3622, roughness: 0.9 });
-    const leafCol = def.biome === 'snow' ? 0xcde0ec
+    const leafCol = def.biome === 'snow' ? 0x3f6b57
       : def.biome === 'mediterranean' ? 0x245932
       : def.biome === 'night' ? 0x163024
       : def.biome === 'forest' ? 0x1f4f24
@@ -562,6 +562,7 @@ window.RTS.MAPS = {
       m.flatShading = true;
       return m;
     });
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xdbe8f2, roughness: 0.8 });
     const broadleaf = def.biome === 'plains' || def.biome === 'forest' || def.biome === 'urban';
     for (let i = 0; i < tCount; i++) {
       const tx = (rand() - 0.5) * (this.SIZE - 26);
@@ -590,6 +591,16 @@ window.RTS.MAPS = {
         part(coneGeo, 0, 3.0, 0, 2.5, 2.8, 2.5);
         part(coneGeo, 0, 4.5, 0, 1.95, 2.5, 1.95);
         part(coneGeo, 0, 5.9, 0, 1.3, 2.2, 1.3);
+      }
+      if (def.biome === 'snow') {
+        // Snijeg na vrhovima grana
+        [[3.95, 1.5, 1.1], [5.35, 1.2, 0.95], [6.65, 0.75, 0.85]].forEach(([y, r, h]) => {
+          const cap = new THREE.Mesh(coneGeo, snowMat);
+          cap.position.set(0, y, 0);
+          cap.scale.set(r, h, r);
+          cap.rotation.y = i + y - 1.2;
+          tg.add(cap);
+        });
       }
       tg.scale.setScalar(0.8 + ((i * 7919) % 100) / 220);
       tg.position.set(tx, ty, tz);

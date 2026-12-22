@@ -6,7 +6,7 @@ window.RTS.GFX = (() => {
   try { quality = localStorage.getItem('rts_gfx') || quality; } catch (_) {}
   const high = () => quality === 'high';
 
-  let E, sky, envRT, grass, fxGroup, time = 0, sunDir;
+  let E, sky, grass, fxGroup, time = 0, sunDir;
   const parts = [], free = [], lights = [], tex = {}, geos = {}, windU = { value: 0 };
 
   function canvasTex(key, size, draw, repeat = true) {
@@ -25,11 +25,16 @@ window.RTS.GFX = (() => {
     g.fillStyle = gr; g.fillRect(0, 0, s, s);
   }, false);
 
-  // Glatki šum bez šavova (za normal mape)
+  // Šum koji se ponavlja bez šavova i bez vidljivih pruga (za normal mape)
   function heightAt(x, y, s) {
-    const k = Math.PI * 2 / s;
-    return Math.sin(x * k * 3 + Math.sin(y * k * 2) * 2) * 0.5 + Math.sin(y * k * 5 + x * k * 2) * 0.3 +
-      Math.sin((x - y) * k * 9) * 0.15 + Math.sin((x + 2 * y) * k * 7) * 0.15;
+    let sum = 0;
+    for (const [cells, amp] of [[8, 0.6], [16, 0.3], [32, 0.15]]) {
+      const gx = x / s * cells, gy = y / s * cells, ix = Math.floor(gx), iy = Math.floor(gy);
+      const fx = gx - ix, fy = gy - iy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+      const h = (i, j) => hash(((i % cells) + cells) % cells + cells, ((j % cells) + cells) % cells);
+      sum += amp * ((h(ix, iy) * (1 - u) + h(ix + 1, iy) * u) * (1 - v) + (h(ix, iy + 1) * (1 - u) + h(ix + 1, iy + 1) * u) * v);
+    }
+    return sum * 2;
   }
   const normalTex = (key, strength) => canvasTex(key, 128, (g, s) => {
     const img = g.createImageData(s, s);
@@ -102,20 +107,6 @@ window.RTS.GFX = (() => {
     );
   }
 
-  function buildEnvironment() {
-    const scene = new THREE.Scene();
-    const s = sky.clone();
-    s.position.set(0, 0, 0);
-    s.scale.setScalar(0.1);
-    scene.add(s);
-    const pm = new THREE.PMREMGenerator(E.renderer);
-    const rt = pm.fromScene(scene, 0.04);
-    pm.dispose();
-    if (envRT) envRT.dispose();
-    envRT = rt;
-    E.scene.environment = rt.texture;
-  }
-
   function enhanceTerrain(map, w) {
     const mesh = map.groundMesh;
     if (!mesh) return;
@@ -134,16 +125,16 @@ window.RTS.GFX = (() => {
       const nearWater = y > -0.5 && y < 1.5 && !map.isOnBridge(x, z) &&
         (map.isWater(x + 4, z) || map.isWater(x - 4, z) || map.isWater(x, z + 4) || map.isWater(x, z - 4));
       if (nearWater && biome !== 'snow') { r += (0.66 - r) * 0.7; g += (0.58 - g) * 0.7; b += (0.4 - b) * 0.7; }
-      c.setXYZ(i, Math.min(1, r * 1.1), Math.min(1, g * 1.1), Math.min(1, b * 1.1));
+      const cap = biome === 'snow' ? 0.8 : 1;
+      c.setXYZ(i, Math.min(cap, r * 1.05), Math.min(cap, g * 1.05), Math.min(cap, b * 1.05));
     }
     c.needsUpdate = true;
     const grain = grainTex(), bump = normalTex('groundN', 1.4);
     grain.repeat.set(36, 36); bump.repeat.set(36, 36);
     mesh.material.map = grain;
     mesh.material.normalMap = bump;
-    mesh.material.normalScale.set(0.55, 0.55);
+    mesh.material.normalScale.set(0.28, 0.28);
     mesh.material.roughness = 0.95;
-    mesh.material.envMapIntensity = 0.35;
     mesh.material.needsUpdate = true;
 
     if (map.waterMesh) {
@@ -153,8 +144,7 @@ window.RTS.GFX = (() => {
       m.normalMap = wn;
       m.normalScale.set(0.45, 0.45);
       m.roughness = 0.08;
-      m.metalness = 0.55;
-      m.envMapIntensity = w.isNight ? 0.6 : 1.4;
+      m.metalness = 0.15;
       m.opacity = 0.82;
       m.needsUpdate = true;
     }
@@ -162,7 +152,7 @@ window.RTS.GFX = (() => {
 
   function makeGrass(map) {
     const biome = map.def.biome;
-    if (!high() || biome === 'snow' || biome === 'urban') return null;
+    if (!high() || biome === 'snow' || biome === 'urban' || map.id === 'slavonia' || map.id === 'vukovar' || map.id === 'okucani') return null;
     const blade = new THREE.BufferGeometry();
     const v = [];
     for (let k = 0; k < 3; k++) {
@@ -174,7 +164,7 @@ window.RTS.GFX = (() => {
     for (let i = 0; i < 9; i++) up.push(0, 1, 0);
     blade.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3));
     const col = { plains: 0x7b9a3c, forest: 0x4f7a32, karst: 0x8d8a55, mediterranean: 0x86924a, night: 0x2c4a38 }[biome] || 0x6f8f3a;
-    const mat = new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide });
+    const mat = new THREE.MeshLambertMaterial({ color: col, emissive: new THREE.Color(col).multiplyScalar(0.42), side: THREE.DoubleSide });
     mat.onBeforeCompile = sh => {
       sh.uniforms.uTime = windU;
       sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
@@ -189,7 +179,7 @@ window.RTS.GFX = (() => {
       if (noise(cx * 0.05, cz * 0.05) < 0.45 || !map.isPassable(cx, cz, false) || map.isOnBridge(cx, cz)) continue;
       o.position.set(cx, map.getHeight(cx, cz) - 0.05, cz);
       o.rotation.y = hash(i, 3) * 6.28;
-      o.scale.setScalar(0.7 + hash(i, 4) * 0.9);
+      o.scale.setScalar(0.55 + hash(i, 4) * 0.6);
       o.updateMatrix();
       im.setMatrixAt(n++, o.matrix);
     }
@@ -234,6 +224,13 @@ window.RTS.GFX = (() => {
 
     init(engine) {
       E = engine;
+      E.renderer.toneMapping = THREE.NoToneMapping;
+      // Bez okolišne mape jako metalni materijali ispadaju crni
+      const models = window.RTS.MODELS3D, makeMat = models._mat;
+      models._mat = function (key, opts) {
+        if (opts && opts.metalness > 0.25) opts = Object.assign({}, opts, { metalness: 0.25 });
+        return makeMat.call(this, key, opts);
+      };
       E.renderer.shadowMap.enabled = high();
       if (!high()) E.renderer.setPixelRatio(1);
       sky = makeSky();
@@ -279,18 +276,30 @@ window.RTS.GFX = (() => {
       u.sunColor.value.setHex(day ? 0xfff0c4 : 0x8fb0e8);
       sunDir.set(day ? 0.55 : -0.35, day ? 0.68 : 0.8, day ? 0.45 : 0.3).normalize();
       u.sunDir.value.copy(sunDir);
-      buildEnvironment();
 
-      // Okolišna mapa također daje svjetlo pa prigušujemo ambijentalno
+      // Ukupno svjetlo na ravnom tlu drži se oko 1.0 da boje (osobito snijeg) ne izgore u bijelo
       engine.ambLight.color.setHex(day ? 0xcfe4ff : 0x5570a8);
       engine.ambLight.groundColor.setHex(w.isSnow ? 0x8a97a8 : 0x4a4632);
-      engine.ambLight.intensity = day ? 0.5 : 0.55;
-      engine.sunLight.intensity = day ? (w.hasFog ? 1.0 : 1.35) : 0.65;
+      engine.ambLight.intensity = day ? (w.isSnow ? 0.62 : 0.85) : 1.7;
+      engine.sunLight.intensity = day ? (w.isSnow ? 0.55 : w.hasFog ? 0.75 : 0.95) : 0.95;
       if (day && !w.isSnow) engine.sunLight.color.setHex(def.sunColor || 0xffedcc);
+
+      // Magla počinje iza područja igre
+      engine.scene.fog.near = w.hasFog ? 115 : 150;
+      engine.scene.fog.far = w.hasFog ? 330 : 420;
 
       map.group.traverse(o => {
         if (o.isMesh && o !== map.groundMesh && o !== map.waterMesh) { o.castShadow = true; o.receiveShadow = true; }
       });
+      if (def.biome === 'snow') {
+        const seen = new Set();
+        map.group.traverse(o => {
+          const m = o.material;
+          if (o === map.groundMesh || o === map.waterMesh || !m || !m.color || !m.flatShading || seen.has(m)) return;
+          seen.add(m);
+          m.color.multiplyScalar(0.95);
+        });
+      }
       enhanceTerrain(map, w);
       grass = makeGrass(map);
       if (grass) map.group.add(grass);
