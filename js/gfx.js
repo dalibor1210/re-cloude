@@ -2,14 +2,12 @@
 // Grafički sloj: nebo, osvjetljenje, sjene, teren, voda, vegetacija i efekti (Three.js r128)
 window.RTS = window.RTS || {};
 window.RTS.GFX = (() => {
-  // Razine: 2 = sve (obrada slike, sjene, trava), 1 = sjene bez obrade, 0 = najbrže.
-  // Bez ručnog izbora igra kreće na 2 i sama se spušta ako uređaj ne stiže.
-  let manual = null, level = 2;
+  // Razine: 2 = visoka (obrada slike, sjene, trava), 0 = niska (najbrže).
+  // Igra kreće na niskoj; visoku igrač uključuje sam (gumb u izborniku ili u bitci).
+  let manual = 'low', level = 0;
   try {
-    manual = localStorage.getItem('rts_gfx');
-    const a = localStorage.getItem('rts_gfx_auto');
-    if (manual) level = manual === 'high' ? 2 : 0;
-    else if (a !== null) level = Math.max(0, Math.min(2, Number(a) || 0));
+    manual = localStorage.getItem('rts_gfx') === 'high' ? 'high' : 'low';
+    level = manual === 'high' ? 2 : 0;
   } catch (_) {}
   const high = () => level === 2;
   let perfT = 0, perfSum = 0, perfN = 0, warm = 4;
@@ -417,9 +415,13 @@ window.RTS.GFX = (() => {
         btn.textContent = high() ? '✨' : '⚡';
         btn.addEventListener('click', () => {
           const next = high() ? 'low' : 'high';
-          if (!confirm(`Grafika: ${next === 'high' ? 'visoka' : 'niska (brža)'}. Igra će se ponovno učitati; bitka se sprema u Auto-Save.`)) return;
+          const l = window.RTS.I18N.lang;
+          const msg = l === 'de' ? `Grafik: ${next === 'high' ? 'hoch' : 'niedrig (schneller)'}. Das Spiel wird neu geladen; das Gefecht wird im Auto-Save gespeichert.`
+            : l === 'en' ? `Graphics: ${next === 'high' ? 'high' : 'low (faster)'}. The game will reload; the battle is stored in Auto-Save.`
+            : `Grafika: ${next === 'high' ? 'visoka' : 'niska (brža)'}. Igra će se ponovno učitati; bitka se sprema u Auto-Save.`;
+          if (!confirm(msg)) return;
           E.saveToSlot('auto', true);
-          try { localStorage.setItem('rts_gfx', next); localStorage.removeItem('rts_gfx_auto'); } catch (_) {}
+          try { localStorage.setItem('rts_gfx', next); sessionStorage.setItem('rts_skip_intro', '1'); } catch (_) {}
           location.reload();
         });
         bar.prepend(btn);

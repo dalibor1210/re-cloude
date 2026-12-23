@@ -5,7 +5,7 @@
   const RTS = window.RTS, KEY = 'rts_upute_v1', KOFI = 'https://ko-fi.com/coffeencannons';
   const TXT = {
     hr: {
-      title: 'Kako igrati', open: 'Kako igrati', close: 'Razumijem, kreni', back: 'Zatvori', all: 'SVI', map: 'KARTA', coffee: '☕ Časti me kavom',
+      title: 'Kako igrati', open: 'Kako igrati', close: 'Razumijem, kreni', back: 'Zatvori', all: 'SVI', map: 'KARTA', coffee: '☕ Časti me kavom', low: 'Grafika niska', high: 'Grafika visoka', reload: 'Igra će se ponovno učitati. Bitka u tijeku sprema se u Auto-Save (kartica SPREMLJENO).',
       touch: [['Odabir', 'Dodirni svog vojnika ili vozilo. <b>SVI</b> bira cijelu vojsku, dvostruki dodir sve iste vrste na ekranu.'],
         ['Više njih', 'Drži prst pa povuci okvir, ili dodirni <b>⬚</b> pa povuci.'],
         ['Kretanje', 'S odabranima dodirni tlo.'], ['Napad', 'S odabranima dodirni neprijatelja.'],
@@ -21,7 +21,7 @@
         ['Cilj', 'Zadatak piše gore lijevo.']]
     },
     de: {
-      title: 'So wird gespielt', open: 'So wird gespielt', close: 'Verstanden, los', back: 'Schließen', all: 'ALLE', map: 'KARTE', coffee: '☕ Spendier mir einen Kaffee',
+      title: 'So wird gespielt', open: 'So wird gespielt', close: 'Verstanden, los', back: 'Schließen', all: 'ALLE', map: 'KARTE', coffee: '☕ Spendier mir einen Kaffee', low: 'Grafik niedrig', high: 'Grafik hoch', reload: 'Das Spiel wird neu geladen. Das laufende Gefecht wird im Auto-Save gespeichert (Reiter SPEICHERPUNKTE).',
       touch: [['Auswählen', 'Tippe auf deinen Soldaten oder dein Fahrzeug. <b>ALLE</b> wählt die ganze Armee, Doppeltipp alle gleichen auf dem Bildschirm.'],
         ['Mehrere', 'Finger halten und einen Rahmen ziehen, oder <b>⬚</b> antippen und ziehen.'],
         ['Bewegen', 'Mit Auswahl auf den Boden tippen.'], ['Angreifen', 'Mit Auswahl auf den Gegner tippen.'],
@@ -37,7 +37,7 @@
         ['Ziel', 'Der Auftrag steht oben links.']]
     },
     en: {
-      title: 'How to play', open: 'How to play', close: 'Got it, start', back: 'Close', all: 'ALL', map: 'MAP', coffee: '☕ Buy me a coffee',
+      title: 'How to play', open: 'How to play', close: 'Got it, start', back: 'Close', all: 'ALL', map: 'MAP', coffee: '☕ Buy me a coffee', low: 'Low graphics', high: 'High graphics', reload: 'The game will reload. The current battle is stored in Auto-Save (SAVES tab).',
       touch: [['Select', 'Tap your soldier or vehicle. <b>ALL</b> selects the whole army, double tap selects all of that type on screen.'],
         ['Several', 'Hold your finger and drag a box, or tap <b>⬚</b> and drag.'],
         ['Move', 'With units selected, tap the ground.'], ['Attack', 'With units selected, tap an enemy.'],
@@ -94,6 +94,34 @@
       a.textContent = T().coffee;
     };
 
+    // Izbor grafike na početnom zaslonu
+    const graphics = foot => {
+      if (!RTS.GFX) return;
+      let row = document.getElementById('gfx-choice');
+      if (!row) {
+        row = document.createElement('div');
+        row.id = 'gfx-choice';
+        row.className = 'btn-group';
+        row.innerHTML = '<button type="button" class="seg-btn" data-gfx="low"></button><button type="button" class="seg-btn" data-gfx="high"></button>';
+        row.addEventListener('click', e => {
+          const b = e.target.closest('[data-gfx]');
+          if (!b || b.dataset.gfx === RTS.GFX.quality) return;
+          // running ostaje true i dok je otvoren izbornik usred bitke
+          if (E && E.running && !E.endShown) {
+            if (!confirm(T().reload)) return;
+            E.saveToSlot('auto', true);
+          }
+          try { localStorage.setItem('rts_gfx', b.dataset.gfx); sessionStorage.setItem('rts_skip_intro', '1'); } catch (_) {}
+          location.reload();
+        });
+        foot.after(row);
+      }
+      row.querySelectorAll('[data-gfx]').forEach(b => {
+        b.textContent = T()[b.dataset.gfx];
+        b.classList.toggle('active', b.dataset.gfx === RTS.GFX.quality);
+      });
+    };
+
     const labels = () => {
       const t = T();
       const all = document.getElementById('qc-all'); if (all) all.textContent = t.all;
@@ -112,6 +140,7 @@
       const box = document.querySelector('#about-modal .modal-card');
       coffee(box, box && box.querySelector('.modal-actions'));
       coffee(foot);
+      graphics(foot);
     };
     // author.js na promjenu jezika ponovno iscrta potpis, zato natpise postavljamo nakon njega
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setTimeout(labels, 0)));
