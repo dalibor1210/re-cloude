@@ -648,7 +648,8 @@ window.RTS.AIRFORCE = {
       new THREE.MeshStandardMaterial({ color: faction === 'hv' ? 0x2980b9 : 0xc0392b })
     );
     soldier.position.y = 0.6;
-    g.add(chute, soldier);
+    if (window.RTS.MAKETA) window.RTS.MAKETA.chute(g, unitType, faction);
+    else g.add(chute, soldier);
     g.position.set(x, y, z);
     engine.scene.add(g);
 

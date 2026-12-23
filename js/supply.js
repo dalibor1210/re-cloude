@@ -23,6 +23,7 @@
       const ring = new THREE.Mesh(new THREE.RingGeometry(2, 2.6, 18), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.15;
+      if (window.RTS.MAKETA) window.RTS.MAKETA.supply(box, s.kind);
       g.add(box, ring);
       g.position.set(s.x, E.getHeight(s.x, s.z), s.z);
       E.scene.add(g);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'domovinski-rat-v69';
+const CACHE_NAME = 'domovinski-rat-v70';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -7,7 +7,7 @@ self.addEventListener('install', () => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('domovinski-rat-v') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
