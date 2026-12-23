@@ -155,3 +155,4 @@
 .help-card dt { color: #f1c40f; font-weight: 700; font-size: 0.8rem; margin-top: 8px; }
 .help-card dd { margin: 2px 0 0; font-size: 0.85rem; line-height: 1.35; }
 .help-card .modal-actions { position: sticky; bottom: -16px; margin: 0 -16px -16px; padding: 10px 16px 16px; background: #0e151d; }
+.about-note { font-size: 0.8rem; color: #aab4bd; }

@@ -3,9 +3,9 @@
 (() => {
   const AUTHOR = 'Dalibor Grakalic';
   const TXT = {
-    hr: { about: 'O igri', by: 'Autor igre', ded: 'Posvećeno hrvatskim braniteljima i svim žrtvama Domovinskog rata.', rights: 'Sva prava pridržana. Kopiranje i ponovno objavljivanje nije dopušteno bez pisanog dopuštenja autora.', close: 'Zatvori' },
-    de: { about: 'Über das Spiel', by: 'Autor des Spiels', ded: 'Den kroatischen Verteidigern und allen Opfern des Heimatkrieges gewidmet.', rights: 'Alle Rechte vorbehalten. Kopieren und erneutes Veröffentlichen ist ohne schriftliche Erlaubnis des Autors nicht gestattet.', close: 'Schließen' },
-    en: { about: 'About', by: 'Game by', ded: 'Dedicated to the Croatian defenders and to all victims of the Homeland War.', rights: 'All rights reserved. Copying or republishing is not allowed without the author’s written permission.', close: 'Close' }
+    hr: { about: 'O igri', by: 'Autor igre', ded: 'Posvećeno hrvatskim braniteljima i svim žrtvama Domovinskog rata.', note: 'Ovo je igra, a ne udžbenik povijesti ni politička poruka. Inspirirana je stvarnim događajima, pojednostavljenima radi igranja. Nije joj cilj vrijeđati ni poticati mržnju prema bilo kojem narodu ili osobi.', rights: 'Sva prava pridržana. Kopiranje i ponovno objavljivanje nije dopušteno bez pisanog dopuštenja autora.', close: 'Zatvori' },
+    de: { about: 'Über das Spiel', by: 'Autor des Spiels', ded: 'Den kroatischen Verteidigern und allen Opfern des Heimatkrieges gewidmet.', note: 'Dies ist ein Spiel, kein Geschichtsbuch und keine politische Botschaft. Es ist von wahren Ereignissen inspiriert, die für das Spiel vereinfacht wurden. Es soll niemanden beleidigen und keinen Hass gegen Völker oder Personen schüren.', rights: 'Alle Rechte vorbehalten. Kopieren und erneutes Veröffentlichen ist ohne schriftliche Erlaubnis des Autors nicht gestattet.', close: 'Schließen' },
+    en: { about: 'About', by: 'Game by', ded: 'Dedicated to the Croatian defenders and to all victims of the Homeland War.', note: 'This is a game, not a history book or a political statement. It is inspired by real events, simplified for gameplay. It is not meant to offend anyone or to incite hatred against any people or person.', rights: 'All rights reserved. Copying or republishing is not allowed without the author’s written permission.', close: 'Close' }
   };
   window.addEventListener('DOMContentLoaded', () => {
     const I18N = window.RTS.I18N;
@@ -32,6 +32,7 @@
         <h2>DOMOVINSKI RAT</h2>
         <p class="about-by">${T.by}<br><b>${AUTHOR}</b></p>
         <p>${T.ded}</p>
+        <p class="about-note">${T.note}</p>
         <p class="about-rights">© 2026 ${AUTHOR}. ${T.rights}</p>
         <div class="modal-actions"><button type="button" class="primary-btn about-close">${T.close}</button></div>
       </div>`;
