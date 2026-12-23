@@ -42,5 +42,22 @@
     // Promjena jezika
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', render));
     render();
+
+    // Uvodni zaslon pri pokretanju: zatvara se sam nakon 5 sekundi ili dodirom
+    const T = TXT[I18N.lang] || TXT.hr;
+    const intro = document.createElement('div');
+    intro.id = 'intro-screen';
+    intro.className = 'overlay';
+    intro.innerHTML = `<div class="modal-card center">
+      <h2>DOMOVINSKI RAT</h2>
+      <p class="about-by">${T.by}<br><b>${AUTHOR}</b></p>
+      <p>${T.ded}</p>
+      <p class="about-note">${T.note}</p>
+      <div class="intro-bar"><i></i></div>
+    </div>`;
+    document.body.appendChild(intro);
+    const done = () => intro.remove();
+    intro.addEventListener('click', done);
+    setTimeout(done, 5000);
   });
 })();
