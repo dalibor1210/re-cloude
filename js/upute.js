@@ -5,7 +5,7 @@
   const RTS = window.RTS, KEY = 'rts_upute_v1', KOFI = 'https://ko-fi.com/coffeencannons';
   const TXT = {
     hr: {
-      title: 'Kako igrati', open: 'Kako igrati', close: 'Razumijem, kreni', back: 'Zatvori', all: 'SVI', map: 'KARTA', coffee: '☕ Časti me kavom', low: 'Grafika niska', high: 'Grafika visoka', reload: 'Igra će se ponovno učitati. Bitka u tijeku sprema se u Auto-Save (kartica SPREMLJENO).',
+      title: 'Kako igrati', open: 'Kako igrati', close: 'Razumijem, kreni', back: 'Zatvori', all: 'SVI', map: 'KARTA', coffee: '☕ Časti me kavom', hint: 'Niska: za starije mobitele • Visoka: za novije', low: 'Grafika niska', high: 'Grafika visoka', reload: 'Igra će se ponovno učitati. Bitka u tijeku sprema se u Auto-Save (kartica SPREMLJENO).',
       touch: [['Odabir', 'Dodirni svog vojnika ili vozilo. <b>SVI</b> bira cijelu vojsku, dvostruki dodir sve iste vrste na ekranu.'],
         ['Više njih', 'Drži prst pa povuci okvir, ili dodirni <b>⬚</b> pa povuci.'],
         ['Kretanje', 'S odabranima dodirni tlo.'], ['Napad', 'S odabranima dodirni neprijatelja.'],
@@ -13,7 +13,8 @@
         ['Stani', '<b>✋</b> zaustavlja odabrane.']],
       mouse: [['Odabir', 'Klikni svog vojnika ili vozilo. <b>SVI</b> bira cijelu vojsku.'], ['Više njih', 'Drži <b>Shift</b> i povuci okvir.'],
         ['Kretanje i napad', 'Klikni (lijevo ili desno) na tlo ili neprijatelja.'], ['Kamera', 'Povlači mišem ili WASD i strelice, kotačić zumira.'], ['Stani', '<b>✋</b> zaustavlja odabrane.']],
-      both: [['Gradnja', 'Dolje odaberi zgradu pa dodirni tlo blizu svojih zgrada. <b>🔨</b> otvara izbornik ako je skriven.'],
+      both: [['Grafika', 'Na početnom zaslonu odaberi <b>Grafika niska</b> za starije mobitele ili <b>Grafika visoka</b> za novije. Ako igra trza, vrati na nisku.'],
+        ['Gradnja', 'Dolje odaberi zgradu pa dodirni tlo blizu svojih zgrada. <b>🔨</b> otvara izbornik ako je skriven.'],
         ['Vojska', 'Kartice <b>PJEŠADIJA</b> i <b>OKLOP</b>. Kamion sam skuplja rudu i donosi novac.'],
         ['Kuće', 'Odaberi pješadiju i dodirni kuću. Za izlazak odaberi kuću pa <b>🚪</b>.'],
         ['Zalihe', 'Gdje je streljivo ograničeno, dovedi vojsku do 🔫 i ➕.'],
@@ -21,7 +22,7 @@
         ['Cilj', 'Zadatak piše gore lijevo.']]
     },
     de: {
-      title: 'So wird gespielt', open: 'So wird gespielt', close: 'Verstanden, los', back: 'Schließen', all: 'ALLE', map: 'KARTE', coffee: '☕ Spendier mir einen Kaffee', low: 'Grafik niedrig', high: 'Grafik hoch', reload: 'Das Spiel wird neu geladen. Das laufende Gefecht wird im Auto-Save gespeichert (Reiter SPEICHERPUNKTE).',
+      title: 'So wird gespielt', open: 'So wird gespielt', close: 'Verstanden, los', back: 'Schließen', all: 'ALLE', map: 'KARTE', coffee: '☕ Spendier mir einen Kaffee', hint: 'Niedrig: für ältere Handys • Hoch: für neuere', low: 'Grafik niedrig', high: 'Grafik hoch', reload: 'Das Spiel wird neu geladen. Das laufende Gefecht wird im Auto-Save gespeichert (Reiter SPEICHERPUNKTE).',
       touch: [['Auswählen', 'Tippe auf deinen Soldaten oder dein Fahrzeug. <b>ALLE</b> wählt die ganze Armee, Doppeltipp alle gleichen auf dem Bildschirm.'],
         ['Mehrere', 'Finger halten und einen Rahmen ziehen, oder <b>⬚</b> antippen und ziehen.'],
         ['Bewegen', 'Mit Auswahl auf den Boden tippen.'], ['Angreifen', 'Mit Auswahl auf den Gegner tippen.'],
@@ -29,7 +30,8 @@
         ['Halt', '<b>✋</b> stoppt die Auswahl.']],
       mouse: [['Auswählen', 'Klicke auf deinen Soldaten oder dein Fahrzeug. <b>ALLE</b> wählt die ganze Armee.'], ['Mehrere', '<b>Shift</b> halten und einen Rahmen ziehen.'],
         ['Bewegen und angreifen', 'Links- oder Rechtsklick auf Boden oder Gegner.'], ['Kamera', 'Mit der Maus ziehen oder WASD und Pfeile, Mausrad zoomt.'], ['Halt', '<b>✋</b> stoppt die Auswahl.']],
-      both: [['Bauen', 'Unten ein Gebäude wählen, dann nahe deinen Gebäuden auf den Boden tippen. <b>🔨</b> öffnet das Menü, falls es versteckt ist.'],
+      both: [['Grafik', 'Auf dem Startbildschirm <b>Grafik niedrig</b> für ältere oder <b>Grafik hoch</b> für neuere Handys wählen. Ruckelt das Spiel, wieder auf niedrig stellen.'],
+        ['Bauen', 'Unten ein Gebäude wählen, dann nahe deinen Gebäuden auf den Boden tippen. <b>🔨</b> öffnet das Menü, falls es versteckt ist.'],
         ['Truppen', 'Reiter für Infanterie und Panzer. Der Erz-LKW sammelt selbstständig und bringt Geld.'],
         ['Häuser', 'Infanterie wählen und ein Haus antippen. Zum Verlassen das Haus wählen, dann <b>🚪</b>.'],
         ['Nachschub', 'Bei begrenzter Munition die Truppen zu 🔫 und ➕ führen.'],
@@ -37,7 +39,7 @@
         ['Ziel', 'Der Auftrag steht oben links.']]
     },
     en: {
-      title: 'How to play', open: 'How to play', close: 'Got it, start', back: 'Close', all: 'ALL', map: 'MAP', coffee: '☕ Buy me a coffee', low: 'Low graphics', high: 'High graphics', reload: 'The game will reload. The current battle is stored in Auto-Save (SAVES tab).',
+      title: 'How to play', open: 'How to play', close: 'Got it, start', back: 'Close', all: 'ALL', map: 'MAP', coffee: '☕ Buy me a coffee', hint: 'Low: older phones • High: newer phones', low: 'Low graphics', high: 'High graphics', reload: 'The game will reload. The current battle is stored in Auto-Save (SAVES tab).',
       touch: [['Select', 'Tap your soldier or vehicle. <b>ALL</b> selects the whole army, double tap selects all of that type on screen.'],
         ['Several', 'Hold your finger and drag a box, or tap <b>⬚</b> and drag.'],
         ['Move', 'With units selected, tap the ground.'], ['Attack', 'With units selected, tap an enemy.'],
@@ -45,7 +47,8 @@
         ['Stop', '<b>✋</b> stops the selected units.']],
       mouse: [['Select', 'Click your soldier or vehicle. <b>ALL</b> selects the whole army.'], ['Several', 'Hold <b>Shift</b> and drag a box.'],
         ['Move and attack', 'Left or right click the ground or an enemy.'], ['Camera', 'Drag with the mouse or use WASD and arrows, wheel zooms.'], ['Stop', '<b>✋</b> stops the selected units.']],
-      both: [['Build', 'Pick a building below, then tap the ground near your buildings. <b>🔨</b> opens the menu if hidden.'],
+      both: [['Graphics', 'On the start screen choose <b>Low graphics</b> for older phones or <b>High graphics</b> for newer ones. If the game stutters, go back to low.'],
+        ['Build', 'Pick a building below, then tap the ground near your buildings. <b>🔨</b> opens the menu if hidden.'],
         ['Army', 'Use the infantry and armor tabs. The ore truck collects on its own and earns money.'],
         ['Houses', 'Select infantry and tap a house. To leave, select the house, then <b>🚪</b>.'],
         ['Supplies', 'When ammo is limited, lead your troops to 🔫 and ➕.'],
@@ -115,7 +118,11 @@
           location.reload();
         });
         foot.after(row);
+        const hint = document.createElement('div');
+        hint.id = 'gfx-hint';
+        row.after(hint);
       }
+      document.getElementById('gfx-hint').textContent = T().hint;
       row.querySelectorAll('[data-gfx]').forEach(b => {
         b.textContent = T()[b.dataset.gfx];
         b.classList.toggle('active', b.dataset.gfx === RTS.GFX.quality);
@@ -137,8 +144,6 @@
         foot.append(' · ', b);
       }
       b.textContent = t.open;
-      const box = document.querySelector('#about-modal .modal-card');
-      coffee(box, box && box.querySelector('.modal-actions'));
       coffee(foot);
       graphics(foot);
     };

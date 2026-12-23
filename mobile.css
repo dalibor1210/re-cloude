@@ -167,3 +167,4 @@
 @media (max-height: 480px) { #intro-screen .modal-card { padding: 8px 14px; } #intro-screen h2 { font-size: 1.1rem; margin: 0; } #intro-screen .about-by { margin-top: 2px; } .intro-lang { margin-top: 5px; } #intro-screen .intro-lang p { margin-top: 3px; line-height: 1.25; } .intro-bar { margin-top: 6px; } }
 #gfx-choice { display: flex; gap: 6px; margin: 0 0 10px; }
 #gfx-choice .seg-btn { flex: 1; }
+#gfx-hint { margin: -4px 0 10px; font-size: 0.72rem; color: #8d99a3; text-align: center; }
