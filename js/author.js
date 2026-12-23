@@ -44,15 +44,13 @@
     render();
 
     // Uvodni zaslon pri pokretanju: zatvara se sam nakon 8 sekundi ili dodirom
-    const T = TXT[I18N.lang] || TXT.hr;
     const intro = document.createElement('div');
     intro.id = 'intro-screen';
     intro.className = 'overlay';
     intro.innerHTML = `<div class="modal-card center">
       <h2>DOMOVINSKI RAT</h2>
-      <p class="about-by">${T.by}<br><b>${AUTHOR}</b></p>
-      <p>${T.ded}</p>
-      <p class="about-note">${T.note}</p>
+      <p class="about-by"><b>${AUTHOR}</b></p>
+      ${['hr', 'de', 'en'].map(l => `<div class="intro-lang" lang="${l}"><p>${TXT[l].ded}</p><p class="about-note">${TXT[l].note}</p></div>`).join('')}
       <div class="intro-bar"><i></i></div>
     </div>`;
     document.body.appendChild(intro);

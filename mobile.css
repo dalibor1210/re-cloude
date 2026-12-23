@@ -161,3 +161,7 @@
 .intro-bar i { display: block; height: 100%; background: #f1c40f; animation: intro-run 8s linear forwards; }
 @keyframes intro-run { from { width: 0; } to { width: 100%; } }
 #intro-screen p { margin: 10px 0 0; }
+.intro-lang { margin-top: 10px; padding-top: 2px; border-top: 1px solid #223; }
+#intro-screen .intro-lang p { margin-top: 6px; font-size: 0.82rem; }
+#intro-screen .intro-lang .about-note { font-size: 0.74rem; }
+@media (max-height: 480px) { #intro-screen .modal-card { padding: 8px 14px; } #intro-screen h2 { font-size: 1.1rem; margin: 0; } #intro-screen .about-by { margin-top: 2px; } .intro-lang { margin-top: 5px; } #intro-screen .intro-lang p { margin-top: 3px; line-height: 1.25; } .intro-bar { margin-top: 6px; } }
