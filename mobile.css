@@ -145,3 +145,13 @@
 #map-labels .tag-convoy, #map-labels .tag-zone { border-color: #f1c40f; }
 /* v67: natpisi diskretniji, u pozadini */
 #map-labels .tag { font-size: 0.52rem; font-weight: 600; padding: 0 4px; border-width: 1px; opacity: 0.55; background: rgba(8, 14, 20, 0.5); }
+
+/* Upute „Kako igrati” */
+#help-modal { z-index: 200; }
+.coffee-link { display: inline-block; margin: 8px 0 0; padding: 8px 14px; border-radius: 20px; background: #f1c40f; color: #111; font-weight: 700; font-size: 0.8rem; text-decoration: none; }
+#main-menu .signature .coffee-link { display: table; }
+.help-card { max-height: 88vh; overflow-y: auto; text-align: left; }
+.help-card dl { margin: 8px 0 12px; }
+.help-card dt { color: #f1c40f; font-weight: 700; font-size: 0.8rem; margin-top: 8px; }
+.help-card dd { margin: 2px 0 0; font-size: 0.85rem; line-height: 1.35; }
+.help-card .modal-actions { position: sticky; bottom: -16px; margin: 0 -16px -16px; padding: 10px 16px 16px; background: #0e151d; }

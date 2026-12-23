@@ -211,12 +211,12 @@ window.RTS.TECH = (() => {
     if (kind === 'building' && hasExistingBuilding) return { allowed: true, reason: '' };
 
     if (ep < minEp) {
-      return { allowed: false, reason: `Epoha ${minEp}` };
+      return { allowed: false, reason: `${({ de: 'Epoche', en: 'Epoch' })[window.RTS.I18N.lang] || 'Epoha'} ${minEp}` };
     }
 
     // U Epohi II u kampanji tvornica oklopa i tenkovi traže Zapljenu (zauzimanje zgrade inženjercem ili čvor e2_zapljena)
     if (mode === 'campaign' && ep === 2 && !capturedArmorUnlocked && (typeId === 'warfactory' || typeId === 'tank_med' || typeId === 'tank_heavy')) {
-      return { allowed: false, reason: 'Zapljena' };
+      return { allowed: false, reason: ({ de: 'Erbeutung', en: 'Capture' })[window.RTS.I18N.lang] || 'Zapljena' };
     }
 
     return { allowed: true, reason: '' };

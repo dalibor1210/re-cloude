@@ -12,3 +12,4 @@ Nova grafika (izgled makete) i glazba:
   js/maketa_karte1-3.js   poseban izgled svake karte
   js/ratna_glazba.js      originalna glazba
   js/prijevodi.js         prijevodi tehnologija i zgrada (DE, EN)
+  js/upute.js             upute „Kako igrati” i gumb za donaciju

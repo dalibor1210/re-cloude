@@ -544,7 +544,7 @@ window.RTS.ENGINE = (() => {
         header.className = 'op-header';
         header.innerHTML = `
           <div class="op-title-wrap">
-            <span class="op-year">${mm.year}. • OPERACIJA ${mm.code} • EPOHA ${TECH ? TECH.getEpochForOp(mm.code) : 1}</span>
+            <span class="op-year">${mm.year}. • ${lang === 'hr' ? 'OPERACIJA' : 'OPERATION'} ${mm.code} • ${lang === 'de' ? 'EPOCHE' : lang === 'en' ? 'EPOCH' : 'EPOHA'} ${TECH ? TECH.getEpochForOp(mm.code) : 1}</span>
             <span class="op-title">${mm.title[lang] || mm.title.hr}</span>
           </div>
           <div class="op-meta">
@@ -706,7 +706,7 @@ window.RTS.ENGINE = (() => {
       const lang = I18N.lang;
       const mapDef = MAPS.LIST[m.map] || MAPS.LIST.slavonia;
       const mEp = TECH ? TECH.getEpochForOp(m.mainIndex) : 1;
-      document.getElementById('br-num').textContent = `MISIJA ${m.code || String(m.id).padStart(2, '0')} • EPOHA ${mEp} • ${m.faction.toUpperCase()}`;
+      document.getElementById('br-num').textContent = `${I18N.lang === 'hr' ? 'MISIJA' : 'MISSION'} ${m.code || String(m.id).padStart(2, '0')} • ${I18N.lang === 'de' ? 'EPOCHE' : I18N.lang === 'en' ? 'EPOCH' : 'EPOHA'} ${mEp} • ${m.faction.toUpperCase()}`;
       document.getElementById('br-title').textContent = m.title[lang] || m.title.hr;
       document.getElementById('br-desc').textContent = m.desc[lang] || m.desc.hr;
       document.getElementById('br-map').textContent = mapDef.name[lang] || mapDef.name.hr;
