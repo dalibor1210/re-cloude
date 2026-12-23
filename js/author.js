@@ -43,7 +43,7 @@
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', render));
     render();
 
-    // Uvodni zaslon pri pokretanju: zatvara se sam nakon 5 sekundi ili dodirom
+    // Uvodni zaslon pri pokretanju: zatvara se sam nakon 8 sekundi ili dodirom
     const T = TXT[I18N.lang] || TXT.hr;
     const intro = document.createElement('div');
     intro.id = 'intro-screen';
@@ -58,6 +58,6 @@
     document.body.appendChild(intro);
     const done = () => intro.remove();
     intro.addEventListener('click', done);
-    setTimeout(done, 5000);
+    setTimeout(done, 8000);
   });
 })();

@@ -158,6 +158,6 @@
 .about-note { font-size: 0.8rem; color: #aab4bd; }
 #intro-screen { z-index: 300; background: #0b1015; cursor: pointer; }
 .intro-bar { height: 4px; margin-top: 14px; background: #233; border-radius: 2px; overflow: hidden; }
-.intro-bar i { display: block; height: 100%; background: #f1c40f; animation: intro-run 5s linear forwards; }
+.intro-bar i { display: block; height: 100%; background: #f1c40f; animation: intro-run 8s linear forwards; }
 @keyframes intro-run { from { width: 0; } to { width: 100%; } }
 #intro-screen p { margin: 10px 0 0; }
